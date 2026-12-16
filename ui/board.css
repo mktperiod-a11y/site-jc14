@@ -339,14 +339,30 @@ img {
   font-weight: 800;
   color: var(--sub);
 }
+.wb-logo-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 104px;
+  height: 44px;
+  padding: 5px 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
 .wb-logo {
   display: block;
-  height: 30px;
+  max-width: 100%;
+  max-height: 100%;
   width: auto;
-  max-width: 150px;
+  height: auto;
   object-fit: contain;
-  object-position: left center;
-  margin-top: 6px;
+}
+.wb-top .wb-logo-box {
+  width: 148px;
+  height: 60px;
+  padding: 7px 12px;
 }
 .wb-score {
   font-weight: 700;

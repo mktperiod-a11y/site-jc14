@@ -105,15 +105,18 @@ function stars(r) {
   const label = `종합점수 환산 별점 ${r.stars.toFixed(1)}점, 앱 평점과 다름`;
   return `<span class="wb-star" role="img" aria-label="${label}">★ ${r.stars.toFixed(1)}</span>`;
 }
-function identity(r, big) {
+// The web logo is the default mark. The app icon stands in only where no logo file exists.
+function brandMark(r, big) {
   const s = r.site;
-  const icon = has(`icon-${s.id}.webp`)
-    ? `<img class="wb-icon" src="{{root}}brand/icon-${s.id}.webp" width="${big ? 48 : 40}" height="${big ? 48 : 40}" alt="" loading="lazy">`
-    : `<span class="wb-icon wb-icon--text" aria-hidden="true">${esc(s.name[0])}</span>`;
-  const logo = big && has(`logo-${s.id}.webp`)
-    ? `<img class="wb-logo" src="{{root}}brand/logo-${s.id}.webp" height="30" alt="${esc(s.name)} 로고" loading="lazy">`
-    : '';
-  return { icon, logo };
+  if (has(`logo-${s.id}.webp`)) {
+    const src = `{{root}}brand/logo-${s.id}.webp`;
+    return `<span class="wb-logo-box"><img class="wb-logo" src="${src}" alt="${esc(s.name)} 로고" loading="lazy"></span>`;
+  }
+  if (has(`icon-${s.id}.webp`)) {
+    const px = big ? 48 : 40;
+    return `<img class="wb-icon" src="{{root}}brand/icon-${s.id}.webp" width="${px}" height="${px}" alt="" loading="lazy">`;
+  }
+  return `<span class="wb-icon wb-icon--text" aria-hidden="true">${esc(s.name[0])}</span>`;
 }
 function goLink(r, primary) {
   const rel = r.site.link ? ' rel="sponsored nofollow noopener"' : ' rel="nofollow noopener"';
@@ -143,10 +146,9 @@ const dataAttrs = (r) => {
 };
 
 function podium(r, i) {
-  const { icon, logo } = identity(r, true);
   return `<li class="wb-top wb-top--${i + 1}" id="top-${r.rank}" ${dataAttrs(r)}>
 <div class="wb-top-head"><span class="wb-no"><b>${r.rank}</b>위</span>${moveMark(r)}${adBadge(r)}</div>
-<div class="wb-top-id">${icon}<div><h3 class="wb-name">${esc(r.site.name)}</h3>${logo}</div></div>
+<div class="wb-top-id">${brandMark(r, true)}<h3 class="wb-name">${esc(r.site.name)}</h3></div>
 <div class="wb-top-score"><span class="wb-score">${scoreText(r)}</span>${stars(r)}${spark(r.id, true)}</div>
 ${facts(r)}
 ${perkList(r.id)}
@@ -154,11 +156,10 @@ ${goLink(r, i === 0)}
 </li>`;
 }
 function line(r) {
-  const { icon } = identity(r, false);
   const no = r.rank ? `<span class="wb-no"><b>${r.rank}</b>위</span>` : '<span class="wb-no wb-no--wait">집계 전</span>';
   return `<li class="wb-row" ${dataAttrs(r)}>
 <div class="wb-row-rank">${no}${moveMark(r)}</div>
-<div class="wb-row-id">${icon}<div><h3 class="wb-name">${esc(r.site.name)}${adBadge(r)}</h3>
+<div class="wb-row-id">${brandMark(r, false)}<div><h3 class="wb-name">${esc(r.site.name)}${adBadge(r)}</h3>
 <p class="wb-row-score"><span class="wb-score">${scoreText(r)}</span>${stars(r)}</p></div></div>
 <div class="wb-row-trend">${r.rank ? spark(r.id, false) : ''}</div>
 <div class="wb-row-info">${facts(r)}${perkList(r.id)}</div>
