@@ -13,10 +13,11 @@ function seeded(seed) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
 }
-const KEYS = ['web', 'rise', 'app', 'buzz'];
+const KEYS = ['web', 'rise', 'app', 'buzz', 'seek'];
 function recipeFrom(rnd, n) {
   const pick = (xs) => xs[Math.floor(rnd() * xs.length)];
-  const keys = rnd() < 0.3 ? ['rise', ...KEYS.filter((k) => k !== 'rise').sort(() => rnd() - 0.5).slice(0, 2)] : [...KEYS];
+  const others = KEYS.filter((k) => k !== 'rise').sort(() => rnd() - 0.5);
+  const keys = ['rise', ...others.slice(0, 2 + Math.floor(rnd() * 3))];
   let w;
   do { w = keys.map(() => 15 + 5 * Math.floor(rnd() * 8)); } while (w.reduce((a, b) => a + b, 0) !== 100);
   const lift = [];

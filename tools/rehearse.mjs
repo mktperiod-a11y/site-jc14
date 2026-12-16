@@ -33,6 +33,7 @@ for (let i = 1; i <= days; i += 1) {
     if (v.web != null) next.web = Math.max(1, Math.round(v.web * (1 + wobble(`${id}|web|${day}`, 0.03))));
     if (v.app != null) next.app = v.app;
     if (v.buzz != null) next.buzz = Math.max(0, Math.round(v.buzz + wobble(`${id}|buzz|${day}`, 2)));
+    if (v.seek != null) next.seek = Math.max(0, Math.round(v.seek * (1 + wobble(`${id}|seek|${day}`, 0.05)) * 10) / 10);
     series.days[day][id] = next;
   }
   writeFileSync(join(home, 'journal/series.json'), JSON.stringify(series));

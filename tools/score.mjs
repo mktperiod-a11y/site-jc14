@@ -47,7 +47,7 @@ if (before) {
   };
 }
 const statuses = Object.fromEntries(Object.entries(raw.sites).map(([id, e]) => [id, {
-  web: e.web?.status, app: e.app?.status, buzz: e.buzz?.status,
+  web: e.web?.status, app: e.app?.status, buzz: e.buzz?.status, seek: e.seek?.status,
 }]));
 const result = rank(recipe, prepare(sites, series, cycle, recipe.weeks, statuses), before);
 if (result.rows.length < sites.length) console.warn(`score: ${sites.length - result.rows.length} candidate(s) pending`);

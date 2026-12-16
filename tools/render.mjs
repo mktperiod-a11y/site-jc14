@@ -64,12 +64,14 @@ const standing = (key, better) => {
 };
 const webPos = standing('web', (a, b) => a - b);
 const buzzPos = standing('buzz', (a, b) => b - a);
+const seekPos = standing('seek', (a, b) => b - a);
 const bracket = (v) => (v >= 10000 ? `${num(v / 10000)}만+` : `${num(v)}+`);
 function tags(id) {
   const out = [];
   if (webPos.get(id) <= 5) out.push(`웹 이용 규모 ${webPos.get(id)}위`);
   const app = observed(id, 'app');
   if (app && app.value >= 100000) out.push(`앱 다운로드 ${bracket(app.value)}`);
+  if (seekPos.get(id) <= 5) out.push(`검색 관심 ${seekPos.get(id)}위`);
   if (buzzPos.get(id) <= 5) out.push(`디시 언급 ${buzzPos.get(id)}위`);
   return out;
 }
@@ -291,7 +293,7 @@ const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p><b>면책</b> 순위와 혜택은 참고 자료이며 실제 내용은 업체 사정에 따라 달라질 수 있습니다. 가입·결제 전에 공식 페이지를 확인하세요.</p>
 <p><b>무단 복제 금지</b> 이 사이트의 순위·표·글·디자인을 허락 없이 복제, 전재, 수집하거나 AI 학습에 이용하는 것을 금지합니다.
 업체 로고와 상표는 각 권리자의 것입니다.</p>
-<p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 디시인사이드 공개 검색 결과.</p>
+<p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 구글 트렌드, 디시인사이드 공개 검색 결과.</p>
 <p class="wb-foot-links"><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
 </div></footer>`;
 
@@ -300,7 +302,7 @@ function home() {
   const rest = rows.filter((r) => !r.rank || r.rank > 3);
   const first = rows[0];
   const title = `웹하드 순위 ${monthLabel} | 디시 언급 반영 TOP ${rows.length} 비교 추천 - ${BRAND}`;
-  const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 앱 다운로드, 디시 언급량을 매일 다시 계산해 `
+  const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산해 `
     + '웹하드 추천 순서와 가입 혜택·이벤트를 한 화면에서 비교합니다. 펨코·클리앙 반영 여부도 사실대로 안내합니다.';
   const state = !board
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
@@ -309,7 +311,7 @@ function home() {
 <span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time> · 매일 오전 갱신</span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
   const lead = board && first
-    ? `웹 이용 규모·앱 다운로드·디시 언급량·최근 상승세로 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
+    ? `웹 이용 규모·검색 관심도·앱 다운로드·디시 언급량·최근 상승세로 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
     : `후보 ${rows.length}곳의 첫 순위를 계산하고 있습니다. 계산이 끝나면 이 자리에 순위가 표시됩니다.`;
   const notes = [
     anyAd ? '<p class="wb-note">"광고·제휴" 표시가 있는 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>' : '',
@@ -378,9 +380,10 @@ ${perkTable()}
 <li><b>웹 이용 규모</b><span>사이트를 찾는 사람이 얼마나 많은지</span></li>
 <li><b>최근 상승세</b><span>최근 몇 주 사이 얼마나 올랐는지</span></li>
 <li><b>앱 다운로드</b><span>구글 플레이 다운로드 규모</span></li>
+<li><b>검색 관심도</b><span>구글에서 업체 이름을 찾는 양</span></li>
 <li><b>커뮤니티 언급</b><span>디시인사이드에서 언급된 양</span></li>
 </ul>
-<p class="wb-muted">네 가지를 합친 종합점수 순서이며, 후보 ${rows.length}곳을 매일 다시 줄 세웁니다.</p>
+<p class="wb-muted">다섯 가지를 합친 종합점수 순서이며, 후보 ${rows.length}곳을 매일 다시 줄 세웁니다.</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
 <h2 id="wb-faq-h">자주 묻는 질문</h2>
@@ -482,11 +485,15 @@ for (const r of rows) {
   writeFileSync(join(OUT, 'go', r.id, 'index.html'), hop(r.site));
 }
 const lastmod = (board?.changedAt || now().toISOString()).slice(0, 10);
-// AI crawlers are asked to stay out; ordinary search crawlers are not affected.
-const aiBots = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'Google-Extended', 'CCBot',
-  'PerplexityBot', 'Perplexity-User', 'Bytespider', 'Amazonbot', 'Applebot-Extended', 'Meta-ExternalAgent', 'FacebookBot', 'cohere-ai',
-  'Diffbot', 'DeepSeekBot', 'AI2Bot', 'YouBot', 'ImagesiftBot', 'Omgilibot', 'Timpibot'];
-let robots = `${aiBots.map((b) => `User-agent: ${b}`).join('\n')}\nDisallow: /\n\nUser-agent: *\nAllow: /\nDisallow: ${basePath}go/\n`;
+// Crawlers that gather text for model training are asked to stay out.
+// Search crawlers, including the ones AI answer services use to find and cite pages, stay allowed.
+const trainBots = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'CCBot', 'Bytespider', 'Amazonbot', 'Applebot-Extended',
+  'Meta-ExternalAgent', 'FacebookBot', 'cohere-ai', 'cohere-training-data-crawler', 'Diffbot', 'DeepSeekBot', 'AI2Bot', 'ImagesiftBot',
+  'Omgilibot', 'Timpibot'];
+const findBots = ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User'];
+const agents = (list) => list.map((b) => `User-agent: ${b}`).join('\n');
+const open = `Allow: /\nDisallow: ${basePath}go/\n`;
+let robots = `${agents(trainBots)}\nDisallow: /\n\n${agents(findBots)}\n${open}\nUser-agent: *\n${open}`;
 if (!shared) {
   robots += `\nSitemap: ${origin.href}sitemap.xml\n`;
   writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>

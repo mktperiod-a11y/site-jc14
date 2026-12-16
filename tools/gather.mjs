@@ -88,9 +88,55 @@ async function readBuzz(site, today) {
   return { status: 'ok', value: seen.size, capped, perDay };
 }
 
+// Search interest: names are compared in groups of five, each group carrying the same anchor name so that
+// every site is expressed relative to it. Reads use the public trends pages; a refusal is recorded as a failure.
+const SEEK_DAYS = 30;
+async function readSeek(list) {
+  const jar = new Map();
+  const keep = (res) => {
+    for (const c of res.headers.getSetCookie?.() || []) {
+      const pair = c.split(';')[0];
+      jar.set(pair.slice(0, pair.indexOf('=')).trim(), pair.slice(pair.indexOf('=') + 1));
+    }
+  };
+  const ask = async (url) => {
+    const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
+    const headers = { 'user-agent': UA, 'accept-language': 'ko-KR,ko;q=0.9', cookie };
+    const res = await fetch(url, { headers, signal: AbortSignal.timeout(25000) });
+    keep(res);
+    if (!res.ok) throw new Error(`http ${res.status}`);
+    const text = await res.text();
+    return JSON.parse(text.slice(text.indexOf('{')));
+  };
+  const host = 'https://trends.google.com/trends';
+  await fetch(`${host}/?geo=KR`, { headers: { 'user-agent': UA } }).then(keep).catch(() => {});
+  const [anchor, ...rest] = list;
+  const out = {};
+  for (let i = 0; i < rest.length; i += 4) {
+    const group = [anchor, ...rest.slice(i, i + 4)];
+    try {
+      const items = group.map((s) => ({ keyword: s.name, geo: 'KR', time: 'today 3-m' }));
+      const wanted = encodeURIComponent(JSON.stringify({ comparisonItem: items, category: 0, property: '' }));
+      const first = await ask(`${host}/api/explore?hl=ko&tz=-540&req=${wanted}`);
+      const widget = first.widgets.find((w) => w.id === 'TIMESERIES');
+      await sleep(GAP);
+      const query = `req=${encodeURIComponent(JSON.stringify(widget.request))}&token=${widget.token}`;
+      const points = (await ask(`${host}/api/widgetdata/multiline?hl=ko&tz=-540&${query}`)).default.timelineData.slice(-SEEK_DAYS);
+      const mean = group.map((_, k) => points.reduce((sum, p) => sum + p.value[k], 0) / points.length);
+      if (!(mean[0] > 0)) throw new Error('anchor reads zero');
+      group.forEach((s, k) => { out[s.id] = { status: 'ok', value: Math.round((mean[k] / mean[0]) * 1000) / 10 }; });
+    } catch (err) {
+      for (const s of group) out[s.id] ??= { status: 'failed', error: String(err.message).slice(0, 80) };
+    }
+    await sleep(GAP * 2);
+  }
+  return out;
+}
+
 const today = kstDay();
 const stamp = now().toISOString();
-const sites = load('roster/sites.json').filter((s) => !only || only.includes(s.id));
+const roster = load('roster/sites.json');
+const sites = roster.filter((s) => !only || only.includes(s.id));
 const raw = load('journal/raw.json', { sites: {} });
 const series = load('journal/series.json', { days: {} });
 const runs = load('journal/runs.json', []);
@@ -98,7 +144,13 @@ const tally = { ok: 0, absent: 0, carried: 0, missing: 0 };
 const perSite = {};
 let changed = false;
 
-const readers = { web: readWeb, app: readApp, buzz: (s) => readBuzz(s, today) };
+const seek = await readSeek(roster).catch(() => ({}));
+const readers = {
+  web: readWeb,
+  app: readApp,
+  buzz: (s) => readBuzz(s, today),
+  seek: async (s) => seek[s.id] || { status: 'failed', error: 'no reading' },
+};
 for (const site of sites) {
   const before = raw.sites[site.id] || {};
   const entry = {};
@@ -128,6 +180,7 @@ for (const site of sites) {
   const slot = (series.days[today][site.id] ??= {});
   if (entry.app.status === 'ok') slot.app = entry.app.value;
   if (entry.buzz.status === 'ok') slot.buzz = entry.buzz.value;
+  if (entry.seek.status === 'ok') slot.seek = entry.seek.value;
   perSite[site.id] = Object.fromEntries(Object.entries(entry).map(([k, v]) => [k, v.status]));
   console.log(site.id, JSON.stringify(perSite[site.id]));
 }

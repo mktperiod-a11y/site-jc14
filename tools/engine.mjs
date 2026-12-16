@@ -1,13 +1,13 @@
 // Pure ranking engine. No clock, no randomness: same inputs give the same board.
 import { round } from './lib.mjs';
 
-export const METRICS = ['web', 'rise', 'app', 'buzz'];
+export const METRICS = ['web', 'rise', 'app', 'buzz', 'seek'];
 export const TRANSFORMS = ['log', 'pct', 'z'];
 
 export function checkRecipe(r) {
   const fail = (m) => { throw new Error(`recipe: ${m}`); };
   if (!r || !Array.isArray(r.metrics)) fail('metrics missing');
-  if (r.metrics.length < 3 || r.metrics.length > 4) fail('needs 3-4 metrics');
+  if (r.metrics.length < 3 || r.metrics.length > 5) fail('needs 3-5 metrics');
   const keys = r.metrics.map((m) => m.key);
   if (new Set(keys).size !== keys.length) fail('duplicate metric');
   if (!keys.includes('rise')) fail('needs a change metric');
@@ -64,7 +64,7 @@ function normalise(values, via) {
   return values.map((v, i) => (v === 'absent' ? 0 : v === 'gap' ? mid : scored[i]));
 }
 
-// inputs: [{ id, name, values: { web, rise, app, buzz } }] where a value is a number, 'absent' or 'gap'.
+// inputs: [{ id, name, values: { web, rise, app, buzz, seek } }] where a value is a number, 'absent' or 'gap'.
 // web is already "higher is better" (see prepare()). prior: previous board state or null.
 export function rank(recipe, inputs, prior) {
   const ready = inputs.filter((s) => recipe.metrics.some((m) => typeof s.values[m.key] === 'number' || s.values[m.key] === 'absent'));
@@ -171,6 +171,7 @@ export function prepare(sites, series, day, weeks, statuses = {}) {
     const old = pick(s.id, 'web', then);
     const app = pick(s.id, 'app', day, 30);
     const buzz = pick(s.id, 'buzz', day, 30);
+    const seek = pick(s.id, 'seek', day, 30);
     const state = (key, v) => (v !== null ? v : st[key] === 'absent' ? 'absent' : 'gap');
     return {
       id: s.id,
@@ -181,6 +182,7 @@ export function prepare(sites, series, day, weeks, statuses = {}) {
         rise: web !== null && old !== null ? Math.log10(old / web) : web === null && st.web === 'absent' ? 'absent' : 'gap',
         app: app !== null ? Math.log10(app + 1) : state('app', null),
         buzz: buzz !== null ? Math.log10(buzz + 1) : state('buzz', null),
+        seek: seek !== null ? Math.log10(seek + 1) : state('seek', null),
       },
     };
   });

@@ -43,13 +43,13 @@ function makeHome({ extraSite } = {}) {
     const day = new Date(Date.parse(`${day0}T00:00:00Z`) - back * 86400000).toISOString().slice(0, 10);
     days[day] = {};
     Object.keys(names).forEach((id, i) => {
-      days[day][id] = { web: 1000 * (i + 1) + (i % 2 ? back * 40 : -back * 15), buzz: (i * 7 + (20 - back)) % 13 };
+      days[day][id] = { web: 1000 * (i + 1) + (i % 2 ? back * 40 : -back * 15), buzz: (i * 7 + (20 - back)) % 13, seek: 100 / (i + 1) };
       if (i !== 5) days[day][id].app = 10 ** (5 - (i % 3));
     });
   }
   Object.keys(names).forEach((id, i) => {
     raw.sites[id] = { web: { status: 'ok', value: 1 }, app: { status: i === 5 ? 'absent' : 'ok', value: i === 5 ? null : 1 },
-      buzz: { status: 'ok', value: days[day0][id].buzz } };
+      buzz: { status: 'ok', value: days[day0][id].buzz }, seek: { status: 'ok', value: days[day0][id].seek } };
   });
   put('journal/raw.json', raw);
   put('journal/series.json', { days });
@@ -131,7 +131,10 @@ test('the built site passes the audit and shows labels, notices and perks truthf
   assert.equal(ico.readUInt16LE(4), 3);
   assert.ok(!existsSync(join(home, 'out/sitemap.xml')), 'no sitemap on a shared host');
   const robots = read(home, 'out/robots.txt');
-  assert.match(robots, /User-agent: GPTBot[\s\S]*Disallow: \/\n\nUser-agent: \*\nAllow: \//);
+  const [train, find] = robots.split('\n\n');
+  assert.ok(train.includes('User-agent: GPTBot') && train.endsWith('Disallow: /'));
+  assert.ok(!train.includes('OAI-SearchBot') && find.includes('User-agent: OAI-SearchBot') && find.includes('Allow: /'));
+  assert.match(robots, /User-agent: \*\nAllow: \//);
   assert.ok(read(home, 'out/terms/index.html').includes('무단 복제 금지'));
   assert.ok(html.includes('href="./terms/"') && html.includes('무단 복제 금지'));
 });

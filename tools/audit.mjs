@@ -59,7 +59,7 @@ function checkData() {
   if (raw) {
     const ok = new Set(['ok', 'absent', 'carried', 'failed']);
     for (const [id, e] of Object.entries(raw.sites)) {
-      for (const key of ['web', 'app', 'buzz']) if (!ok.has(e[key]?.status)) bad('journal/raw', `status (${id}.${key})`);
+      for (const key of ['web', 'app', 'buzz', 'seek']) if (!ok.has(e[key]?.status)) bad('journal/raw', `status (${id}.${key})`);
     }
   }
 }
