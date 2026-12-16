@@ -211,6 +211,7 @@ small {
   }
 }
 .wb-post {
+  min-height: 680px;
   margin-top: 24px;
   padding: 32px 36px 40px;
   border-radius: 10px;
@@ -723,6 +724,7 @@ h2 small {
     padding-right: 16px;
   }
   .wb-post {
+    min-height: 70vh;
     margin-top: 0;
     padding: 22px 16px 28px;
     border-radius: 0;
