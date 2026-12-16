@@ -114,14 +114,14 @@ test('the built site passes the audit and shows labels, notices and perks truthf
   const board = JSON.parse(read(home, 'journal/board.json'));
   const flagged = board.rows.filter((r) => r.flag === 'ad');
   assert.equal(flagged.length, 1);
-  assert.equal(html.split('class="wb-ad"').length - 1, 1);
+  assert.equal(html.split('class="wb-ad"').length - 1, 2);
   assert.ok(html.includes('참고 순위입니다') && html.includes('제휴 링크이며'));
   assert.ok(html.includes('<span class="wb-nb">100,000 BP</span>'));
   assert.ok(!html.includes('끝난 행사 문구') && !html.includes('어제 끝난 문구'));
   assert.ok(html.includes('오늘까지인 문구'));
   assert.ok(!html.includes('PARTNERCODE77') && !html.includes('bravo.example/join'));
   assert.match(html, /href="\.\/visit\/bravo\.html" rel="sponsored nofollow noopener"/);
-  assert.equal((html.match(/rel="sponsored/g) || []).length, 1);
+  assert.equal((html.match(/rel="sponsored/g) || []).length, 2);
   assert.deepEqual(readdirSync(join(home, 'out/visit')).sort(), Object.keys(names).map((n) => `${n}.html`).sort());
   const hop = read(home, 'out/visit/bravo.html');
   assert.ok(!hop.includes('PARTNERCODE77'));

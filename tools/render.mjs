@@ -115,6 +115,16 @@ function goLink(r) {
   const rel = r.site.link ? ' rel="sponsored nofollow noopener"' : ' rel="nofollow noopener"';
   return `<a class="wb-go" href="{{root}}${EXIT}/${r.id}.html"${rel}><span class="wb-sr">${esc(r.site.name)} </span>바로가기</a>`;
 }
+// Left shortcut panel on wide screens: the same exit links as the cards, in rank order.
+function sidePanel() {
+  const items = rows.map((r) => {
+    const rel = r.site.link ? 'sponsored nofollow noopener' : 'nofollow noopener';
+    const no = r.rank ? `<span class="wb-side-no">${r.rank}</span>` : '';
+    return `<li><a href="{{root}}${EXIT}/${r.id}.html" rel="${rel}">${no}<span>${esc(r.site.name)}</span>${adBadge(r)}</a></li>`;
+  }).join('\n');
+  return `<aside class="wb-side" aria-labelledby="wb-side-h"><h2 id="wb-side-h">웹하드 바로가기</h2>
+<ol>${items}</ol></aside>`;
+}
 const withPerks = view.perks !== false;
 function perkLine(id) {
   const list = perksOf(id);
@@ -355,7 +365,9 @@ function home() {
 ${figures()}
 </section>
 `;
-  const main = `<main class="wb-wrap">
+  const main = `<div class="wb-cols">
+${sidePanel()}
+<main class="wb-main">
 <article class="wb-post">
 <header class="wb-lead">
 <h1 id="wb-h1">${monthLabel} 웹하드 순위</h1>
@@ -386,7 +398,8 @@ ${sources()}
 <dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
 </section>
 </article>
-</main>`;
+</main>
+</div>`;
   return shell({ root: './', title, description, body: frame(main), head: `${feed}\n${ld}` });
 }
 

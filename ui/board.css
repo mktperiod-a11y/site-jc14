@@ -151,6 +151,60 @@ small {
   margin: 0 auto;
   padding: 0 20px;
 }
+.wb-cols {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 900px);
+  gap: 20px;
+  justify-content: center;
+  align-items: start;
+  padding: 0 20px;
+}
+.wb-side {
+  position: sticky;
+  top: 16px;
+  margin-top: 24px;
+  padding: 16px 10px 10px;
+  border-radius: 10px;
+  background: #fff;
+}
+.wb-side h2 {
+  padding: 0 8px 10px;
+  border-bottom: 2px solid var(--key);
+  font-size: 15px;
+}
+.wb-side ol {
+  margin-top: 6px;
+}
+.wb-side a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 6px;
+  color: inherit;
+  font-size: 14px;
+  text-decoration: none;
+}
+.wb-side a:hover,
+.wb-side a:focus-visible {
+  background: var(--key-soft);
+  color: var(--key);
+}
+.wb-side-no {
+  flex: none;
+  width: 20px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--key);
+}
+@media (max-width: 1019px) {
+  .wb-cols {
+    display: block;
+  }
+  .wb-side {
+    display: none;
+  }
+}
 .wb-post {
   margin-top: 24px;
   padding: 32px 36px 40px;
@@ -647,6 +701,7 @@ h2 small {
   .wb-nav {
     margin: 0 -12px;
   }
+  .wb-cols,
   .wb-wrap {
     padding: 0;
   }
