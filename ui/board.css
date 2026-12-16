@@ -6,9 +6,9 @@
   --sub: #4a5464;
   --line: #dde2e9;
   --soft: #eef1f5;
-  --key: #0a7a50;
-  --key-soft: #e3f6ed;
-  --up: #c2201c;
+  --key: #d11a2a;
+  --key-soft: #fdebed;
+  --up: #d11a2a;
   --down: #1a55c0;
   --warn: #8a5a00;
   --r: 14px;
@@ -295,7 +295,7 @@ img {
 }
 .wb-mv--up {
   color: var(--up);
-  background: #fdecea;
+  background: #fdebed;
 }
 .wb-mv--down {
   color: var(--down);
@@ -634,10 +634,10 @@ img {
 }
 @keyframes wb-pulse {
   0% {
-    box-shadow: 0 0 0 0 rgba(10, 122, 80, 0.45);
+    box-shadow: 0 0 0 0 rgba(209, 26, 42, 0.45);
   }
   100% {
-    box-shadow: 0 0 0 14px rgba(10, 122, 80, 0);
+    box-shadow: 0 0 0 14px rgba(209, 26, 42, 0);
   }
 }
 
