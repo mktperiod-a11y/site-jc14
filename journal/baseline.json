@@ -1,0 +1,154 @@
+{
+ "cycle": "2026-12-16",
+ "checkedAt": "2026-12-16T06:41:20.917Z",
+ "changedAt": "2026-12-16T06:41:20.917Z",
+ "observedAt": "2026-12-16T06:35:52.826Z",
+ "rows": [
+  {
+   "id": "ondisk",
+   "rank": 1,
+   "prev": null,
+   "move": "first",
+   "score": 9.89,
+   "stars": 5
+  },
+  {
+   "id": "filesun",
+   "rank": 2,
+   "prev": null,
+   "move": "first",
+   "score": 9.48,
+   "stars": 4.8
+  },
+  {
+   "id": "filejo",
+   "rank": 3,
+   "prev": null,
+   "move": "first",
+   "score": 9.24,
+   "stars": 4.7
+  },
+  {
+   "id": "yesfile",
+   "rank": 4,
+   "prev": null,
+   "move": "first",
+   "score": 9.17,
+   "stars": 4.6
+  },
+  {
+   "id": "kdisk",
+   "rank": 5,
+   "prev": null,
+   "move": "first",
+   "score": 8.87,
+   "stars": 4.5
+  },
+  {
+   "id": "bigfile",
+   "rank": 6,
+   "prev": null,
+   "move": "first",
+   "score": 8.38,
+   "stars": 4.2
+  },
+  {
+   "id": "filemong",
+   "rank": 7,
+   "prev": null,
+   "move": "first",
+   "score": 8.32,
+   "stars": 4.2
+  },
+  {
+   "id": "filenori",
+   "rank": 8,
+   "prev": null,
+   "move": "first",
+   "score": 8.23,
+   "stars": 4.1
+  },
+  {
+   "id": "filebogo",
+   "rank": 9,
+   "prev": null,
+   "move": "first",
+   "score": 8.19,
+   "stars": 4.1
+  },
+  {
+   "id": "filemaru",
+   "rank": 10,
+   "prev": null,
+   "move": "first",
+   "score": 7.97,
+   "stars": 4
+  },
+  {
+   "id": "wedisk",
+   "rank": 11,
+   "prev": null,
+   "move": "first",
+   "score": 7.95,
+   "stars": 4
+  },
+  {
+   "id": "todisk",
+   "rank": 12,
+   "prev": null,
+   "move": "first",
+   "score": 7.93,
+   "stars": 4
+  },
+  {
+   "id": "filecity",
+   "rank": 13,
+   "prev": null,
+   "move": "first",
+   "score": 7.9,
+   "stars": 4
+  },
+  {
+   "id": "filestar",
+   "rank": 14,
+   "prev": null,
+   "move": "first",
+   "score": 7.68,
+   "stars": 3.9
+  },
+  {
+   "id": "ssadafile",
+   "rank": 15,
+   "prev": null,
+   "move": "first",
+   "score": 7.66,
+   "stars": 3.8
+  },
+  {
+   "id": "filekuki",
+   "rank": 16,
+   "prev": null,
+   "move": "first",
+   "score": 7.65,
+   "stars": 3.8
+  },
+  {
+   "id": "geniefile",
+   "rank": 17,
+   "prev": null,
+   "move": "first",
+   "score": 7.61,
+   "stars": 3.8
+  }
+ ],
+ "pending": [],
+ "floor": 7,
+ "top": 10,
+ "filled": [
+  {
+   "id": "filecity",
+   "metric": "app"
+  }
+ ],
+ "madeAt": "2026-12-16T06:41:20.917Z"
+}
