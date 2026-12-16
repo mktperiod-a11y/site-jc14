@@ -1,7 +1,7 @@
 // Builds the static site into out/ from stored data. Nothing here talks to the network.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { load, at, now, kstDay, sha256, daysBetween, shownIds } from './lib.mjs';
+import { load, at, now, kstDay, sha256, daysBetween, shownIds, EXIT } from './lib.mjs';
 import { makeIcons } from './icons.mjs';
 
 const BRAND = '줄차트';
@@ -113,7 +113,7 @@ loading="lazy"></span>`;
 }
 function goLink(r) {
   const rel = r.site.link ? ' rel="sponsored nofollow noopener"' : ' rel="nofollow noopener"';
-  return `<a class="wb-go" href="{{root}}go/${r.id}/"${rel}><span class="wb-sr">${esc(r.site.name)} </span>바로가기</a>`;
+  return `<a class="wb-go" href="{{root}}${EXIT}/${r.id}.html"${rel}><span class="wb-sr">${esc(r.site.name)} </span>바로가기</a>`;
 }
 function perkLine(id) {
   const list = perksOf(id);
@@ -376,16 +376,16 @@ ${sources()}
 function hop(site) {
   const target = site.link || site.url;
   const packed = Buffer.from(target, 'utf8').toString('base64').split('').reverse().join('');
-  const body = `<main class="wb-wrap wb-hop" data-hop="${packed}">
+  const body = `<main class="wb-wrap wb-hop" data-next="${packed}">
 <p class="wb-hop-brand">${mark}<span>${BRAND}</span></p>
 <h1>${esc(site.name)} 공식 사이트로 이동합니다</h1>
 <p>잠시 뒤 자동으로 넘어갑니다. 넘어가지 않으면 아래 주소를 누르세요.</p>
 <p><a class="wb-btn" href="${esc(site.url)}" rel="nofollow noopener">${esc(site.name)} 공식 사이트 열기</a></p>
-<p><a class="wb-link" href="../../">순위로 돌아가기</a></p>
+<p><a class="wb-link" href="../">순위로 돌아가기</a></p>
 </main>
-<script src="../../${assets.hop}" defer></script>`;
+<script src="../${assets.hop}" defer></script>`;
   return shell({
-    root: '../../',
+    root: '../',
     title: `${site.name} 이동 - ${BRAND}`,
     description: `${site.name} 공식 사이트로 이동하는 안내 페이지입니다.`,
     robots: 'noindex, nofollow', body, script: false,
@@ -459,8 +459,8 @@ writeFileSync(join(OUT, '404.html'), lost());
 mkdirSync(join(OUT, 'terms'), { recursive: true });
 writeFileSync(join(OUT, 'terms', 'index.html'), terms());
 for (const r of rows) {
-  mkdirSync(join(OUT, 'go', r.id), { recursive: true });
-  writeFileSync(join(OUT, 'go', r.id, 'index.html'), hop(r.site));
+  mkdirSync(join(OUT, EXIT), { recursive: true });
+  writeFileSync(join(OUT, EXIT, `${r.id}.html`), hop(r.site));
 }
 const lastmod = (board?.changedAt || now().toISOString()).slice(0, 10);
 // Crawlers that gather text for model training are asked to stay out.
@@ -470,7 +470,7 @@ const trainBots = ['GPTBot', 'ClaudeBot', 'anthropic-ai', 'Google-Extended', 'CC
   'Omgilibot', 'Timpibot'];
 const findBots = ['OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'Claude-SearchBot', 'Claude-User'];
 const agents = (list) => list.map((b) => `User-agent: ${b}`).join('\n');
-const open = `Allow: /\nDisallow: ${basePath}go/\n`;
+const open = `Allow: /\nDisallow: ${basePath}${EXIT}/\n`;
 let robots = `${agents(trainBots)}\nDisallow: /\n\n${agents(findBots)}\n${open}\nUser-agent: *\n${open}`;
 if (!shared) {
   robots += `\nSitemap: ${origin.href}sitemap.xml\n`;

@@ -33,6 +33,9 @@ export function stable(value) {
   return JSON.stringify(value);
 }
 
+// Folder that holds the one-file-per-site exit pages.
+export const EXIT = 'visit';
+
 // How many ranked sites the page shows. Sites past the cut stay scored as candidates and can move in on a later day.
 export function shownIds(sites, board) {
   const cap = load('roster/view.json', {}).listed;

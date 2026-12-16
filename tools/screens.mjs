@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
-import { at, load, shownIds } from './lib.mjs';
+import { at, load, shownIds, EXIT } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -151,11 +151,11 @@ const landed = {};
     let dest = null;
     await page.route((u) => !u.href.startsWith(base), (route) => { dest ??= route.request().url(); route.abort(); });
     page.removeAllListeners('requestfailed');
-    await page.goto(`${base}go/${s.id}/`, { waitUntil: 'commit' }).catch(() => {});
+    await page.goto(`${base}${EXIT}/${s.id}.html`, { waitUntil: 'commit' }).catch(() => {});
     await page.waitForTimeout(400);
     landed[s.id] = dest;
     const want = s.link || s.url;
-    if (dest !== want) flag(`go/${s.id}`, 'lands somewhere other than the stored address');
+    if (dest !== want) flag(`exit/${s.id}`, 'lands somewhere other than the stored address');
     await ctx.close();
   }
   const { ctx, page } = await open(390);

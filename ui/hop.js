@@ -1,9 +1,9 @@
 // Reads the packed address from the page and moves on.
 (function () {
-  var box = document.querySelector('[data-hop]');
+  var box = document.querySelector('[data-next]');
   if (!box) return;
   try {
-    var bytes = atob(box.getAttribute('data-hop').split('').reverse().join(''));
+    var bytes = atob(box.getAttribute('data-next').split('').reverse().join(''));
     var target = decodeURIComponent(Array.prototype.map.call(bytes, function (c) {
       return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
     }).join(''));

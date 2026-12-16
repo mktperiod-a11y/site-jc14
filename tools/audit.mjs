@@ -2,7 +2,7 @@
 // Findings name the place and the count, never the offending value.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { load, at, shownIds } from './lib.mjs';
+import { load, at, shownIds, EXIT } from './lib.mjs';
 
 const finds = [];
 const bad = (where, what) => finds.push(`${where}: ${what}`);
@@ -75,9 +75,9 @@ function checkOut() {
   if (files.some((f) => /\.(json|mjs|md|yml)$/.test(f))) bad('out', 'data or source file leaked into the build');
   const board = load('journal/board.json', null);
   const listed = shownIds(sites, board);
-  const goDirs = existsSync(join(out, 'go')) ? readdirSync(join(out, 'go')) : [];
-  for (const id of listed) if (!goDirs.includes(id)) bad('out/go', `page missing (${id})`);
-  for (const id of goDirs) if (!listed.includes(id)) bad('out/go', 'page for a site that is not listed');
+  const goDirs = existsSync(join(out, EXIT)) ? readdirSync(join(out, EXIT)).map((f) => f.replace(/\.html$/, '')) : [];
+  for (const id of listed) if (!goDirs.includes(id)) bad('out/exit', `page missing (${id})`);
+  for (const id of goDirs) if (!listed.includes(id)) bad('out/exit', 'page for a site that is not listed');
   const owner = (process.env.GITHUB_REPOSITORY || '').split('/')[0].toLowerCase();
   for (const file of files) {
     const rel = relative(at(), file);
@@ -114,12 +114,12 @@ function checkOut() {
   for (const id of goDirs) {
     const site = sites.find((s) => s.id === id);
     if (!site) continue;
-    const text = readFileSync(join(out, 'go', id, 'index.html'), 'utf8');
-    const packed = text.match(/data-hop="([^"]+)"/)?.[1] || '';
+    const text = readFileSync(join(out, EXIT, `${id}.html`), 'utf8');
+    const packed = text.match(/data-next="([^"]+)"/)?.[1] || '';
     const target = Buffer.from(packed.split('').reverse().join(''), 'base64').toString('utf8');
-    if (target !== (site.link || site.url)) bad(`out/go/${id}`, 'packed address differs from stored address');
-    if (!/name="robots" content="noindex, nofollow"/.test(text)) bad(`out/go/${id}`, 'robots meta missing');
-    if (!/name="referrer" content="origin"/.test(text)) bad(`out/go/${id}`, 'referrer meta missing');
+    if (target !== (site.link || site.url)) bad(`out/exit/${id}`, 'packed address differs from stored address');
+    if (!/name="robots" content="noindex, nofollow"/.test(text)) bad(`out/exit/${id}`, 'robots meta missing');
+    if (!/name="referrer" content="origin"/.test(text)) bad(`out/exit/${id}`, 'referrer meta missing');
   }
   const home = readFileSync(join(out, 'index.html'), 'utf8');
   const title = home.match(/<title>([^<]*)<\/title>/)?.[1] || '';
@@ -127,9 +127,9 @@ function checkOut() {
   if (title.length < 30 || title.length > 60) bad('out/index', `title length ${title.length}`);
   if (desc.length < 80 || desc.length > 150) bad('out/index', `description length ${desc.length}`);
   if (!/<h1[^>]*>[^<]*\d{4}년 \d{1,2}월 웹하드 순위/.test(home)) bad('out/index', 'h1 lacks month and keyword');
-  if (!/Disallow: \S*go\//.test(readFileSync(join(out, 'robots.txt'), 'utf8'))) bad('out/robots', 'go path not blocked');
+  if (!readFileSync(join(out, 'robots.txt'), 'utf8').includes(`${EXIT}/\n`)) bad('out/robots', 'exit path not blocked');
   const map = join(out, 'sitemap.xml');
-  if (existsSync(map) && /\/go\//.test(readFileSync(map, 'utf8'))) bad('out/sitemap', 'go page listed');
+  if (existsSync(map) && readFileSync(map, 'utf8').includes(`/${EXIT}/`)) bad('out/sitemap', 'go page listed');
   const anyLink = sites.some((s) => s.link && listed.includes(s.id));
   if (anyLink !== home.includes('제휴 링크이며')) bad('out/index', 'partner notice does not match partner links');
   const adRows = board ? board.rows.filter((r) => r.flag === 'ad' && listed.includes(r.id)).length : 0;

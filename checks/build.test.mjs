@@ -120,10 +120,10 @@ test('the built site passes the audit and shows labels, notices and perks truthf
   assert.ok(!html.includes('끝난 행사 문구') && !html.includes('어제 끝난 문구'));
   assert.ok(html.includes('오늘까지인 문구'));
   assert.ok(!html.includes('PARTNERCODE77') && !html.includes('bravo.example/join'));
-  assert.match(html, /href="\.\/go\/bravo\/" rel="sponsored nofollow noopener"/);
+  assert.match(html, /href="\.\/visit\/bravo\.html" rel="sponsored nofollow noopener"/);
   assert.equal((html.match(/rel="sponsored/g) || []).length, 1);
-  assert.deepEqual(readdirSync(join(home, 'out/go')).sort(), Object.keys(names).sort());
-  const hop = read(home, 'out/go/bravo/index.html');
+  assert.deepEqual(readdirSync(join(home, 'out/visit')).sort(), Object.keys(names).map((n) => `${n}.html`).sort());
+  const hop = read(home, 'out/visit/bravo.html');
   assert.ok(!hop.includes('PARTNERCODE77'));
   assert.ok(hop.includes('url=https://www.bravo.example/"'));
   for (const f of ['favicon.ico', 'favicon.svg', 'favicon-192.png', 'apple-touch-icon.png']) assert.ok(existsSync(join(home, 'out', f)));
