@@ -85,11 +85,6 @@ function figure(r, key) {
   if (key === 'buzz') return { bar: (100 * e.value) / hi, text: `${num(e.value)}${e.capped ? '+' : ''}건` };
   return { bar: (100 * e.value) / hi, text: num(Math.round(e.value * 10) / 10) };
 }
-const leader = (key) => {
-  const list = rows.map((r) => [r, observed(r.id, key)]).filter(([, e]) => e && e.value > 0).sort((a, b) => b[1].value - a[1].value);
-  return list[0] || null;
-};
-
 // ---- small view helpers ----
 const UNIT = /\d[\d,]*\s?(?:BP|MB|GB|[PB]|원|장|배|%|일)(?![A-Za-z])/g;
 const unit = (text) => esc(text).replace(UNIT, (m) => `<span class="wb-nb">${m}</span>`);
@@ -127,50 +122,66 @@ function perkLine(id) {
 }
 const adBadge = (r) => (r.flag === 'ad' ? '<span class="wb-ad">광고·제휴</span>' : '');
 
+// Plain-language strengths, each backed by a stored observation and its standing among the listed sites.
+const standing = (key, better) => {
+  const list = rows.map((r) => [r.id, observed(r.id, key)?.value]).filter(([, v]) => v != null && v > 0).sort((a, b) => better(a[1], b[1]));
+  return new Map(list.map(([id], n) => [id, n + 1]));
+};
+const place = { web: standing('web', (a, b) => a - b), seek: standing('seek', (a, b) => b - a), buzz: standing('buzz', (a, b) => b - a) };
+function facts(r) {
+  const out = [];
+  if (place.web.get(r.id) <= 5) out.push(`웹 이용 규모 ${place.web.get(r.id)}위`);
+  if (place.seek.get(r.id) <= 5) out.push(`검색 관심 ${place.seek.get(r.id)}위`);
+  if (place.buzz.get(r.id) <= 5) out.push(`디시 언급 ${place.buzz.get(r.id)}위`);
+  const app = observed(r.id, 'app');
+  if (app && app.value >= 100000) out.push(`앱 다운로드 ${bracket(app.value)}`);
+  return out.length ? `<ul class="wb-facts">${out.map((t) => `<li>${t}</li>`).join('')}</ul>` : '';
+}
+
 function line(r) {
   const shown = figure(r, 'total');
-  const data = KEYS.map(([k]) => {
-    const g = figure(r, k);
-    return `data-b-${k}="${g ? Math.max(1, Math.round(g.bar)) : 0}" data-t-${k}="${g ? esc(g.text) : '자료 없음'}"`;
-  }).join(' ');
   const no = r.rank
     ? `<span class="wb-no${r.rank <= 3 ? ` wb-no--${r.rank}` : ''}"><b>${r.rank}</b>위</span>`
     : '<span class="wb-no wb-no--wait">집계 전</span>';
-  const bar = shown
-    ? `<svg class="wb-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">`
-      + `<rect data-bar width="${Math.round(shown.bar)}" height="10"/></svg><span class="wb-val" data-val>${shown.text}</span>`
+  const pts = shown
+    ? `<span class="wb-val">${shown.text}</span><svg class="wb-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">`
+      + `<rect width="${Math.round(shown.bar)}" height="10" rx="5"/></svg>`
     : '<span class="wb-val wb-val--wait">첫 계산 준비 중</span>';
-  return `<li class="wb-row${r.rank === 1 ? ' wb-row--lead' : ''}" id="r-${r.id}" data-rank="${r.rank ?? 0}" ${data}>
+  return `<li class="wb-row${r.rank === 1 ? ' wb-row--lead' : ''}" id="r-${r.id}" data-rank="${r.rank ?? 0}">
 <div class="wb-row-no">${no}${moveMark(r)}</div>
 <div class="wb-row-id">${brandMark(r)}<h3 class="wb-name">${esc(r.site.name)}${adBadge(r)}</h3></div>
-<div class="wb-row-bar">${bar}</div>
-${perkLine(r.id)}
+<div class="wb-row-pts">${pts}</div>
+<div class="wb-row-more">${facts(r)}${perkLine(r.id)}</div>
 ${goLink(r)}
 </li>`;
 }
 
-// ---- summary strip and status cells ----
+// ---- notice box and the figures table ----
 function moveSummary() {
-  if (!board) return '집계 전';
-  if (rows.every((r) => r.move === 'first')) return '첫 집계 <small>다음 갱신부터 표시</small>';
+  if (!board) return '';
+  if (rows.every((r) => r.move === 'first')) return '첫 집계라 순위 변동은 다음 갱신부터 표시합니다.';
   const fresh = rows.filter((r) => r.move === 'new');
   const moved = rows.filter((r) => typeof r.move === 'number' && r.move !== 0).sort((a, b) => Math.abs(b.move) - Math.abs(a.move));
   const all = [...fresh, ...moved];
-  if (!all.length) return '변동 없음 <small>오늘 확인함</small>';
-  const more = all.length > 1 ? ` <small>외 ${all.length - 1}곳</small>` : '';
-  return `${esc(all[0].site.name)} ${moveMark(all[0])}${more}`;
+  if (!all.length) return '오늘은 순위 변동이 없습니다.';
+  const more = all.length > 1 ? ` 외 ${all.length - 1}곳` : '';
+  return `오늘 순위가 바뀐 곳: ${esc(all[0].site.name)}${more}.`;
 }
-function summary() {
-  const cell = (k, v, cls = '') => `<div class="wb-sum-c${cls}"><dt>${k}</dt><dd>${v}</dd></div>`;
+function topLine() {
   const top = rows.filter((r) => r.rank && r.rank <= 3);
-  const tops = top.length
-    ? `<ol class="wb-sum-top">${top.map((r) => `<li><a href="#r-${r.id}"><b>${r.rank}</b>${esc(r.site.name)}</a></li>`).join('')}</ol>`
-    : '첫 순위 계산 준비 중';
-  const seek = leader('seek');
-  const buzz = leader('buzz');
-  const buzzText = buzz ? `${esc(buzz[0].site.name)} <small>${num(buzz[1].value)}${buzz[1].capped ? '+' : ''}건</small>` : '수집 중';
-  return `<dl class="wb-sum">${cell('종합 TOP 3', tops, ' wb-sum-c--wide')}${cell('오늘 변동', moveSummary())}
-${cell('검색 관심 1위', seek ? esc(seek[0].site.name) : '수집 중')}${cell('디시 언급 1위', buzzText)}</dl>`;
+  if (!top.length) return '';
+  const names = top.map((r) => `<a href="#r-${r.id}">${r.rank}위 ${esc(r.site.name)}</a>`).join(', ');
+  return `<p class="wb-top3">오늘의 상위 3곳은 ${names}입니다. ${moveSummary()}</p>`;
+}
+function figures() {
+  if (!board) return '<p class="wb-muted">첫 순위 계산이 끝나면 지표 표가 이 자리에 표시됩니다.</p>';
+  const cols = KEYS.filter(([k]) => k !== 'total');
+  const body = rows.map((r) => `<tr><td>${r.rank}위</td><th scope="row">${esc(r.site.name)}</th><td>${figure(r, 'total').text}</td>${
+    cols.map(([k]) => `<td>${figure(r, k)?.text ?? '–'}</td>`).join('')}</tr>`).join('\n');
+  return `<div class="wb-scroll" tabindex="0" role="region" aria-label="웹하드 지표 비교 표"><table class="wb-table">
+<thead><tr><th scope="col">순위</th><th scope="col">웹하드</th><th scope="col">종합</th>${
+    cols.map(([, label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead>
+<tbody>${body}</tbody></table></div>`;
 }
 const surveyed = (survey.rows || []).length > 0 && survey.surveyedOn;
 const surveyNote = surveyed
@@ -194,8 +205,8 @@ const faq = [
   ['디시 웹하드 순위와 같은 건가요?',
     '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시에서 각 웹하드가 얼마나 언급되는지를 여러 지표 중 하나로 반영한 것입니다.'],
   ['펨코·클리앙 웹하드 순위도 반영되나요?', surveyNote],
-  ['막대 길이는 무엇을 뜻하나요?',
-    '가장 높은 곳을 가득 찬 막대로 두고 나머지를 그에 견준 길이입니다. 기준 버튼을 누르면 검색 관심, 디시 언급, 웹 규모, 앱 다운로드 순으로 바꿔 볼 수 있습니다.'],
+  ['점수는 어떻게 읽나요?',
+    '다섯 가지 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
     '특정 업체를 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터, 자동 결제 조건, 공식 앱 등록 여부를 직접 확인하세요.'],
   ['가입 혜택은 지금도 그대로인가요?',
@@ -257,12 +268,12 @@ ${script ? `<script src="${root}${assets.live}" defer></script>` : ''}
 const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
   .replace('<svg ', '<svg class="wb-mark" aria-hidden="true" ');
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
-<header class="wb-rail"><div class="wb-rail-in">
+<header class="wb-top"><div class="wb-top-in">
 <a class="wb-brand" href="{{root}}">${mark}<span>${BRAND}</span></a>
-<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">순위판</a><a href="{{root}}#buzz">커뮤니티</a>
-<a href="{{root}}#basis">기준</a><a href="{{root}}#faq">FAQ</a><a href="{{root}}terms/">약관</a></nav>
-<p class="wb-rail-note">매일 오전 다시 계산</p>
-</div></header>`;
+<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">웹하드 순위</a><a href="{{root}}#figures">지표 비교</a>
+<a href="{{root}}#basis">선택 기준</a><a href="{{root}}#faq">자주 묻는 질문</a></nav>
+</div></header>
+`;
 const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p><b>서비스 안내</b> ${BRAND}는 공개된 자료로 웹하드 순위를 정리해 보여 주는 정보 페이지입니다.
 회원 가입·결제·파일 제공을 하지 않으며, 각 업체와 제휴·보증 관계를 뜻하지 않습니다.</p>
@@ -283,7 +294,7 @@ function home() {
   const state = !board
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
-<span>마지막 갱신 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time> KST</span>
+<span>최종 업데이트 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time> KST</span>
 <span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
   const lead = board
@@ -293,10 +304,6 @@ function home() {
     anyAd ? '<p class="wb-note">"광고·제휴" 표시가 있는 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>' : '',
     anyLink ? '<p class="wb-note">일부 바로가기는 제휴 링크이며, 가입이 이뤄지면 운영자가 수수료를 받을 수 있습니다.</p>' : '',
   ].join('');
-  const keyBtn = ([k, label], i) => `<button type="button" class="wb-key" data-key="${k}" aria-pressed="${i === 0}">${label}</button>`;
-  const keys = board ? `<div class="wb-keys" data-keys hidden>
-<span class="wb-keys-label" id="wb-keys-label">막대 기준</span>
-<div class="wb-keys-set" role="group" aria-labelledby="wb-keys-label">${KEYS.map(keyBtn).join('')}</div></div>` : '';
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: abs(), inLanguage: 'ko' },
     board ? {
@@ -311,41 +318,53 @@ function home() {
   ].filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
   const basis = [
-    ['웹 이용 규모', '사이트를 찾는 사람이 얼마나 많은지'], ['검색 관심도', '구글에서 업체 이름을 찾는 양'],
-    ['앱 다운로드', '구글 플레이 다운로드 규모'], ['커뮤니티 언급', '디시인사이드에서 언급된 양'],
-    ['최근 상승세', '최근 몇 주 사이 얼마나 올랐는지'],
-  ].map(([k, v], i) => `<li><span class="wb-basis-n">0${i + 1}</span><b>${k}</b><span>${v}</span></li>`).join('');
+    ['웹 이용 규모', '사이트를 찾는 사람이 얼마나 많은지 봅니다.'], ['검색 관심도', '구글에서 업체 이름을 찾는 양을 봅니다.'],
+    ['앱 다운로드', '구글 플레이에 표시된 다운로드 규모를 봅니다.'], ['커뮤니티 언급', '디시인사이드에서 이름이 언급된 양을 봅니다.'],
+    ['최근 상승세', '최근 몇 주 사이 웹 이용 규모가 얼마나 올랐는지 봅니다.'],
+  ].map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join('');
   const pool = rows.length < sites.length
     ? `후보 ${sites.length}곳을 매일 다시 줄 세워 상위 ${rows.length}곳을 보여 줍니다.`
     : `후보 ${rows.length}곳을 매일 다시 줄 세웁니다.`;
   const band = board?.floor ? ` 점수는 ${num(board.floor)}점부터 ${num(board.top)}점 사이로 바꿔 표시합니다.` : '';
+  const day = board ? `${yy}년 ${mm}월 ${Number(cycle.slice(8))}일` : '';
   const main = `<main class="wb-wrap">
-<section class="wb-lead" aria-labelledby="wb-h1">
+<article class="wb-post">
+<header class="wb-lead">
 <h1 id="wb-h1">${monthLabel} 웹하드 순위</h1>
-<p class="wb-state" role="status">${state}</p>
 <p class="wb-intro">${lead}</p>
-</section>
-${summary()}
+<div class="wb-info">
+<p class="wb-state" role="status">${state}</p>
+${topLine()}
+</div>
+</header>
 <section class="wb-sec" id="rank" aria-labelledby="wb-rank-h">
-<div class="wb-sec-head"><h2 id="wb-rank-h">웹하드 순위판 <small>${rows.length}곳</small></h2>${keys}</div>
+<h2 id="wb-rank-h">웹하드 순위 TOP ${rows.length}${day ? ` <small>${day} 기준</small>` : ''}</h2>
 <ol class="wb-rows" data-rows>${rows.map(line).join('\n')}</ol>
 ${notes}
-<p class="wb-muted">막대는 가장 높은 곳에 견준 길이입니다. 혜택의 포인트 단위는 업체마다 달라 서로 비교하지 않았고, "확인 전" 혜택은
-가입 전에 공식 페이지에서 확인하세요.</p>
+<p class="wb-muted">혜택의 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. "확인 전" 혜택은 가입 전에 공식 페이지에서 확인하세요.</p>
+</section>
+<section class="wb-sec" id="figures" aria-labelledby="wb-fig-h">
+<h2 id="wb-fig-h">웹하드 지표 한눈에 비교</h2>
+<p>순위에 쓰인 숫자를 그대로 옮긴 표입니다. 웹 규모는 전 세계 사이트 가운데 순번이라 숫자가 작을수록 이용이 많다는 뜻이고,
+검색 관심은 가장 많이 찾는 곳을 100으로 둔 상대값입니다.</p>
+${figures()}
 </section>
 <section class="wb-sec" id="buzz" aria-labelledby="wb-buzz-h">
-<div class="wb-sec-head"><h2 id="wb-buzz-h">커뮤니티 반영 현황</h2></div>
+<h2 id="wb-buzz-h">커뮤니티 반영 현황</h2>
 ${sources()}
 </section>
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
-<div class="wb-sec-head"><h2 id="wb-basis-h">순위 기준</h2></div>
-<ol class="wb-basis">${basis}</ol>
-<p class="wb-muted">다섯 가지를 합친 종합점수 순서이며, ${pool}${band}</p>
+<h2 id="wb-basis-h">순위 기준</h2>
+<p>광고 문구나 가입 혜택 크기만 보고 고르면 실제로 많이 쓰이는 곳과 어긋나기 쉽습니다. 그래서 이 순위는 밖에서 확인할 수 있는
+숫자 다섯 가지만 씁니다.</p>
+<ul class="wb-basis">${basis}</ul>
+<p>다섯 가지를 합친 종합점수 순서이며, ${pool}${band}</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
-<div class="wb-sec-head"><h2 id="wb-faq-h">자주 묻는 질문</h2></div>
-<div class="wb-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
+<h2 id="wb-faq-h">자주 묻는 질문</h2>
+<dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
 </section>
+</article>
 </main>`;
   return shell({ root: './', title, description, body: frame(main), head: `${feed}\n${ld}` });
 }

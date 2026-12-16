@@ -1,33 +1,6 @@
-// Progressive extras: bar key switch, relative update time, one-time highlight of moved rows.
+// Progressive extras: relative update time and a one-time highlight of moved rows.
 (function () {
   var doc = document;
-  var keys = doc.querySelector('[data-keys]');
-  var list = doc.querySelector('[data-rows]');
-  if (keys && list) {
-    keys.hidden = false;
-    var items = Array.prototype.slice.call(list.children);
-    var rankOf = function (el) { return Number(el.getAttribute('data-rank')); };
-    var pick = function (key) {
-      items.forEach(function (el) {
-        var bar = el.querySelector('[data-bar]');
-        var val = el.querySelector('[data-val]');
-        if (bar) bar.setAttribute('width', el.getAttribute('data-b-' + key));
-        if (val) val.textContent = el.getAttribute('data-t-' + key);
-      });
-      items.slice().sort(function (a, b) {
-        var gap = key === 'total' ? 0 : Number(b.getAttribute('data-b-' + key)) - Number(a.getAttribute('data-b-' + key));
-        return gap || rankOf(a) - rankOf(b);
-      }).forEach(function (el) { list.appendChild(el); });
-      Array.prototype.forEach.call(keys.querySelectorAll('[data-key]'), function (btn) {
-        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-key') === key));
-      });
-    };
-    keys.addEventListener('click', function (ev) {
-      var btn = ev.target.closest('[data-key]');
-      if (btn) pick(btn.getAttribute('data-key'));
-    });
-  }
-
   var changed = doc.querySelector('[data-live="changed"]');
   if (changed) {
     var then = Date.parse(changed.getAttribute('datetime'));

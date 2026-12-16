@@ -63,14 +63,14 @@ for (const width of WIDTHS) {
     if (document.documentElement.scrollWidth > vw + 1) out.push(`horizontal scroll ${document.documentElement.scrollWidth}>${vw}`);
     for (const img of document.images) if (!img.complete || img.naturalWidth === 0) out.push(`broken image ${img.getAttribute('src')}`);
     const box = (el) => el.getBoundingClientRect();
-    const inScroller = (el) => el.closest('.wb-nav, .wb-keys-set');
+    const inScroller = (el) => el.closest('.wb-nav, .wb-scroll');
     for (const el of document.querySelectorAll('main *, header *')) {
       const r = box(el);
       if (!r.width || inScroller(el)) continue;
       if (r.right > vw + 1 || r.left < -1) out.push(`outside viewport <${el.tagName.toLowerCase()} class="${el.className}">`);
     }
     // Siblings inside a card or row must not overlap each other.
-    for (const host of document.querySelectorAll('.wb-row, .wb-lead, .wb-rail-in, .wb-sum, .wb-sec-head, .wb-src, .wb-basis')) {
+    for (const host of document.querySelectorAll('.wb-row, .wb-lead, .wb-top-in, .wb-info, .wb-src')) {
       const kids = [...host.children].filter((k) => box(k).width && getComputedStyle(k).position !== 'absolute');
       for (let i = 0; i < kids.length; i += 1) for (let j = i + 1; j < kids.length; j += 1) {
         const a = box(kids[i]);
@@ -85,7 +85,7 @@ for (const width of WIDTHS) {
       const clipped = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline';
       if (clipped) out.push(`clipped text "${el.textContent.trim().slice(0, 20)}"`);
     }
-    for (const el of document.querySelectorAll('a.wb-go, button, summary, .wb-nav a, .wb-brand, .wb-sum-top a')) {
+    for (const el of document.querySelectorAll('a.wb-go, button, .wb-nav a, .wb-brand')) {
       const r = box(el);
       const small = r.width && (r.height < 43.5 || r.width < 43.5);
       if (small) out.push(`touch target ${Math.round(r.width)}x${Math.round(r.height)} "${el.textContent.trim().slice(0, 16)}"`);
@@ -96,7 +96,7 @@ for (const width of WIDTHS) {
     const fold = window.innerHeight;
     const seen = (sel) => [...document.querySelectorAll(sel)].some((e) => { const r = box(e); return r.height && r.top < fold; });
     if (!seen('.wb-state time') && !seen('.wb-state')) out.push('update time not in first screen');
-    if (document.querySelector('.wb-sum-top') && !seen('.wb-sum-top li:nth-child(3) a')) out.push('top three not in first screen');
+    if (document.querySelector('.wb-top3') && !seen('.wb-top3')) out.push('top three not in first screen');
     if (document.querySelector('.wb-no--1') && !seen('.wb-no--1')) out.push('first rank row not in first screen');
     return out;
   });
@@ -104,26 +104,6 @@ for (const width of WIDTHS) {
   if (shots) {
     await page.screenshot({ path: join(shots, `home-${width}.png`) });
     if (width === 390 || width === 1440) await page.screenshot({ path: join(shots, `home-${width}-full.png`), fullPage: true });
-  }
-  // Bar key switch: every key by keyboard, rows re-ordered and relabelled, the first key restores rank order.
-  if ((width === 390 || width === 1440) && await page.locator('[data-keys]').count()) {
-    const total = await page.locator('.wb-row').count();
-    const firstVal = () => page.locator('.wb-row [data-val]').first().innerText();
-    const before = await firstVal();
-    for (const key of ['seek', 'buzz', 'web', 'app', 'total']) {
-      await page.locator(`.wb-key[data-key="${key}"]`).focus();
-      await page.keyboard.press('Enter');
-      const pressed = await page.locator(`.wb-key[data-key="${key}"]`).getAttribute('aria-pressed');
-      if (pressed !== 'true') flag(`w${width}`, `key ${key} not pressed by keyboard`);
-      if (key === 'buzz' && !(await firstVal()).includes('건')) flag(`w${width}`, 'bar label did not follow the key');
-      if (key === 'buzz' && shots) await page.screenshot({ path: join(shots, `home-${width}-buzz.png`) });
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
-      if (wide) flag(`w${width}`, `horizontal scroll with key ${key}`);
-    }
-    if (await firstVal() !== before) flag(`w${width}`, 'first key does not restore the score label');
-    if (await page.locator('.wb-row:visible').count() !== total) flag(`w${width}`, 'a row went missing after switching keys');
-    const order = await page.locator('.wb-row').evaluateAll((els) => els.map((e) => Number(e.dataset.rank)));
-    if (order.some((v, i) => i && v < order[i - 1])) flag(`w${width}`, 'first key does not restore rank order');
   }
   await ctx.close();
 }
