@@ -1,0 +1,16 @@
+{
+  "name": "lineup-board",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gather": "node tools/gather.mjs",
+    "score": "node tools/score.mjs",
+    "audit": "node tools/audit.mjs",
+    "render": "node tools/render.mjs",
+    "test": "node --test checks/*.test.mjs",
+    "screens": "node tools/screens.mjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.33.5"
+  }
+}

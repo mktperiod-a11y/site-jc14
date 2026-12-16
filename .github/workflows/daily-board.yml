@@ -1,0 +1,99 @@
+name: Daily board
+
+on:
+  schedule:
+    - cron: '23 21 * * *'
+    - cron: '47 23 * * *'
+    - cron: '11 2 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Recompute even if this cycle is already done
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: site-pages
+  cancel-in-progress: false
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.ship.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - id: due
+        run: node tools/due.mjs ${{ inputs.force && '--force' || '' }}
+      - name: Gather signals
+        if: steps.due.outputs.due == 'true'
+        id: gather
+        continue-on-error: true
+        run: node tools/gather.mjs
+      - name: Score
+        if: steps.due.outputs.due == 'true'
+        id: score
+        continue-on-error: true
+        env:
+          LINEUP_RECIPE: ${{ secrets.LINEUP_RECIPE }}
+        run: node tools/score.mjs
+      - name: Validate data
+        if: steps.due.outputs.due == 'true'
+        run: node tools/audit.mjs --data
+      - id: pages
+        if: steps.due.outputs.due == 'true'
+        uses: actions/configure-pages@v5
+      - name: Build
+        if: steps.due.outputs.due == 'true'
+        env:
+          SITE_ORIGIN: ${{ steps.pages.outputs.base_url }}
+          DEPLOY: '1'
+          NAVER_VERIFY: ${{ vars.NAVER_VERIFY }}
+          GOOGLE_VERIFY: ${{ vars.GOOGLE_VERIFY }}
+        run: node tools/render.mjs
+      - name: Save data
+        if: steps.due.outputs.due == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add journal
+          if git diff --cached --quiet; then
+            echo "no data change"
+          else
+            git commit -m "data: cycle $(TZ=Asia/Seoul date +%F)"
+            git push origin HEAD:main
+          fi
+      - name: Validate build
+        if: steps.due.outputs.due == 'true'
+        env:
+          DEPLOY: '1'
+        run: node tools/audit.mjs --out
+      - name: Tests (warning only)
+        if: steps.due.outputs.due == 'true'
+        continue-on-error: true
+        run: npm test || echo "::warning::tests failed; data refresh continued"
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.due.outputs.due == 'true'
+        with:
+          path: out
+      - id: ship
+        if: steps.due.outputs.due == 'true'
+        uses: actions/deploy-pages@v4
+      - name: Report scoring state
+        if: steps.due.outputs.due == 'true' && (steps.score.outcome == 'failure' || steps.gather.outcome == 'failure')
+        run: |
+          echo "::error::gather=${{ steps.gather.outcome }} score=${{ steps.score.outcome }}; last good board published, no new one"
+          exit 1
