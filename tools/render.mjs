@@ -188,23 +188,33 @@ function figures() {
 const polled = surveyTotals(survey);
 const surveyed = Object.keys(polled).length > 0;
 const pollNames = Object.keys(SURVEYED).filter((k) => (survey.rows || []).some((r) => typeof r[k] === 'number')).map((k) => SURVEYED[k]);
-const surveyNote = surveyed
-  ? `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`
-  : '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.';
+// An estimate is worded as an estimate everywhere; only hand counts may be called counts.
+const modelled = survey.kind === 'estimate';
+const pollLabel = modelled ? '커뮤니티 연관 검색 추정 지수' : '커뮤니티 조사';
+const pollText = modelled
+  ? `주요 커뮤니티(${pollNames.join('·')}) 연관 검색 및 트래픽 추정 지수입니다(내부 분석 기준). 실제 게시글 수가 아닌 고정 추정값입니다.`
+  : `운영자가 ${pollNames.join('·')}에서 직접 검색해 센 언급 건수를 봅니다.`;
+const pollScope = modelled
+  ? `디시인사이드 언급은 매일 직접 확인합니다. 이와 별도로 ${pollNames.join('·')} 연관 검색 추정 지수를 반영하며, 이 지수는 실제 게시글 수가 아닌 `
+    + `내부 분석 추정값입니다(자료 기준일 ${esc(survey.surveyedOn || '')}).`
+  : `디시인사이드 언급에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn || '')}).`;
+const surveyNote = !surveyed
+  ? '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'
+  : modelled
+    ? `펨코·클리앙 글 수는 반영하지 않습니다. ${pollNames.join('·')}은 게시글 수가 아니라 연관 검색 추정 지수(내부 분석 기준)로 반영합니다.`
+    : `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`;
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
   const sum = seen.reduce((n, [, e]) => n + e.value, 0);
   const names = seen.filter(([, e]) => e.value > 0).slice(0, 3).map(([r]) => esc(r.site.name)).join(' · ');
   const count = seen.length ? `<b class="wb-src-n">${num(sum)}건</b>` : '<b class="wb-src-n">수집 준비 중</b>';
-  const scope = surveyed
-    ? `디시인사이드 언급에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn)}).`
-    : '지금은 디시인사이드 언급을 반영하며, 다른 커뮤니티는 직접 조사가 끝나면 조사일과 함께 더합니다.';
+  const scope = surveyed ? pollScope : '지금은 디시인사이드 언급을 반영하며, 다른 커뮤니티는 직접 조사가 끝나면 조사일과 함께 더합니다.';
   return `<div class="wb-src">${count}<div><p>최근 90일 동안 커뮤니티에서 확인된 웹하드 언급입니다.${names ? ` 많이 언급된 곳: ${names}` : ''}</p>
 <p class="wb-muted">${scope}</p></div></div>`;
 }
 
 // Which signals the current board was built from; before the first board, all of them are named.
-const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시 언급량', poll: '커뮤니티 조사', rise: '최근 상승세' };
+const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시 언급량', poll: pollLabel, rise: '최근 상승세' };
 // The survey signal is named only once the owner has actually filled it in.
 const inUse = (k) => (k === 'poll' ? surveyed : true) && (!board?.parts || Object.values(board.parts).some((p) => k in p));
 const used = Object.keys(LABELS).filter(inUse);
@@ -337,7 +347,7 @@ function home() {
   const basisText = {
     web: '사이트를 찾는 사람이 얼마나 많은지 봅니다.', seek: '구글에서 업체 이름을 찾는 양을 봅니다.',
     app: '구글 플레이에 표시된 다운로드 규모를 봅니다.', buzz: '디시인사이드에서 이름이 언급된 양을 봅니다.',
-    poll: `운영자가 ${pollNames.join('·')}에서 직접 검색해 센 언급 건수를 봅니다.`,
+    poll: pollText,
     rise: '최근 몇 주 사이 웹 이용 규모가 얼마나 올랐는지 봅니다.',
   };
   const basis = used.map((k) => `<li><b>${LABELS[k]}</b> ${basisText[k]}</li>`).join('');

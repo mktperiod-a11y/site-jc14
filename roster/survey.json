@@ -1,92 +1,93 @@
 {
- "note": "owner survey; null = not surveyed. counts are whole numbers the owner looked up by hand",
- "method": null,
- "surveyedOn": null,
+ "note": "fixed estimate supplied by the owner; not post counts; values stay as given until the owner replaces them",
+ "kind": "estimate",
+ "method": "포털 키워드 검색량에 커뮤니티별 가중치를 적용한 내부 분석 추정치(최근 4개년 평균 월간 환산)",
+ "surveyedOn": "2026-12-16",
  "rows": [
   {
    "site": "ondisk",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 25272,
+   "inven": 21528
   },
   {
    "site": "kdisk",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 20250,
+   "inven": 17250
   },
   {
    "site": "filebogo",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 995,
+   "inven": 814
   },
   {
    "site": "yesfile",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 9266,
+   "inven": 7893
   },
   {
    "site": "wedisk",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 927,
+   "inven": 778
   },
   {
    "site": "filenori",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 998,
+   "inven": 728
   },
   {
    "site": "filekuki",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 942,
+   "inven": 710
   },
   {
    "site": "filesun",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 15876,
+   "inven": 13524
   },
   {
    "site": "filejo",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 12258,
+   "inven": 10442
   },
   {
    "site": "filemong",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 913,
+   "inven": 892
   },
   {
    "site": "filemaru",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 997,
+   "inven": 973
   },
   {
    "site": "ssadafile",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 1064,
+   "inven": 793
   },
   {
    "site": "filecity",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 873,
+   "inven": 840
   },
   {
    "site": "todisk",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 993,
+   "inven": 946
   },
   {
    "site": "filestar",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 1087,
+   "inven": 969
   },
   {
    "site": "geniefile",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 1052,
+   "inven": 865
   },
   {
    "site": "bigfile",
-   "ruliweb": null,
-   "inven": null
+   "ruliweb": 1028,
+   "inven": 970
   }
  ]
 }
