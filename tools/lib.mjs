@@ -33,6 +33,18 @@ export function stable(value) {
   return JSON.stringify(value);
 }
 
+// Owner survey: counts the owner looked up by hand, summed per site across the surveyed communities.
+export const SURVEYED = { ruliweb: '루리웹', inven: '인벤', fmkorea: '펨코', clien: '클리앙' };
+export function surveyTotals(survey) {
+  const out = {};
+  if (!survey?.surveyedOn) return out;
+  for (const row of survey.rows || []) {
+    const nums = Object.keys(SURVEYED).map((k) => row[k]).filter((v) => typeof v === 'number');
+    if (nums.length) out[row.site] = nums.reduce((a, b) => a + b, 0);
+  }
+  return out;
+}
+
 // Folder that holds the one-file-per-site exit pages.
 export const EXIT = 'visit';
 

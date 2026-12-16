@@ -1,7 +1,7 @@
 // Builds the static site into out/ from stored data. Nothing here talks to the network.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { load, at, now, kstDay, sha256, daysBetween, shownIds, EXIT } from './lib.mjs';
+import { load, at, now, kstDay, sha256, daysBetween, shownIds, EXIT, SURVEYED, surveyTotals } from './lib.mjs';
 import { makeIcons } from './icons.mjs';
 
 const BRAND = '줄차트';
@@ -185,26 +185,35 @@ function figures() {
     cols.map(([, label]) => `<th scope="col">${label}</th>`).join('')}</tr></thead>
 <tbody>${body}</tbody></table></div>`;
 }
-const surveyed = (survey.rows || []).length > 0 && survey.surveyedOn;
+const polled = surveyTotals(survey);
+const surveyed = Object.keys(polled).length > 0;
+const pollNames = Object.keys(SURVEYED).filter((k) => (survey.rows || []).some((r) => typeof r[k] === 'number')).map((k) => SURVEYED[k]);
 const surveyNote = surveyed
-  ? `펨코·클리앙 언급은 운영자가 직접 조사한 값입니다(조사일 ${esc(survey.surveyedOn)}).`
-  : '펨코·클리앙은 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.';
+  ? `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`
+  : '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.';
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
   const sum = seen.reduce((n, [, e]) => n + e.value, 0);
   const names = seen.filter(([, e]) => e.value > 0).slice(0, 3).map(([r]) => esc(r.site.name)).join(' · ');
   const count = seen.length ? `<b class="wb-src-n">${num(sum)}건</b>` : '<b class="wb-src-n">수집 준비 중</b>';
   const scope = surveyed
-    ? `디시인사이드 언급과 운영자가 직접 조사한 펨코·클리앙 언급을 함께 봅니다(조사일 ${esc(survey.surveyedOn)}).`
-    : '지금은 디시인사이드 언급을 반영하며, 펨코·클리앙은 직접 조사가 끝나면 조사일과 함께 더합니다.';
+    ? `디시인사이드 언급에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn)}).`
+    : '지금은 디시인사이드 언급을 반영하며, 다른 커뮤니티는 직접 조사가 끝나면 조사일과 함께 더합니다.';
   return `<div class="wb-src">${count}<div><p>최근 90일 동안 커뮤니티에서 확인된 웹하드 언급입니다.${names ? ` 많이 언급된 곳: ${names}` : ''}</p>
 <p class="wb-muted">${scope}</p></div></div>`;
 }
 
 // Which signals the current board was built from; before the first board, all of them are named.
-const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시 언급량', rise: '최근 상승세' };
-const used = board?.parts ? Object.keys(LABELS).filter((k) => Object.values(board.parts).some((p) => k in p)) : Object.keys(LABELS);
-const howMany = ['', '한', '두', '세', '네', '다섯'][used.length];
+const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시 언급량', poll: '커뮤니티 조사', rise: '최근 상승세' };
+// The survey signal is named only once the owner has actually filled it in.
+const inUse = (k) => (k === 'poll' ? surveyed : true) && (!board?.parts || Object.values(board.parts).some((p) => k in p));
+const used = Object.keys(LABELS).filter(inUse);
+// Picks 로 or 으로 from the last syllable's final consonant.
+const byWay = (word) => {
+  const tail = (word.charCodeAt(word.length - 1) - 0xac00) % 28;
+  return tail === 0 || tail === 8 ? '로' : '으로';
+};
+const howMany = ['', '한', '두', '세', '네', '다섯', '여섯'][used.length];
 
 const faq = [
   ['웹하드 어디가 좋냐고 물으면 무엇을 봐야 하나요?',
@@ -306,7 +315,7 @@ function home() {
 <span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
   const lead = board
-    ? `${used.map((k) => LABELS[k]).join('·')}으로 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
+    ? `${used.map((k) => LABELS[k]).join('·')}${byWay(LABELS[used.at(-1)])} 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
     : `후보 ${rows.length}곳의 첫 순위를 계산하고 있습니다. 계산이 끝나면 이 자리에 순위가 표시됩니다.`;
   const notes = [
     anyAd ? '<p class="wb-note">"광고·제휴" 표시가 있는 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>' : '',
@@ -325,11 +334,13 @@ function home() {
     board ? { '@context': 'https://schema.org', '@type': 'WebPage', name: title, dateModified: board.changedAt, inLanguage: 'ko' } : null,
   ].filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
-  const basis = [
-    ['웹 이용 규모', '사이트를 찾는 사람이 얼마나 많은지 봅니다.'], ['검색 관심도', '구글에서 업체 이름을 찾는 양을 봅니다.'],
-    ['앱 다운로드', '구글 플레이에 표시된 다운로드 규모를 봅니다.'], ['커뮤니티 언급', '디시인사이드에서 이름이 언급된 양을 봅니다.'],
-    ['최근 상승세', '최근 몇 주 사이 웹 이용 규모가 얼마나 올랐는지 봅니다.'],
-  ].filter((_, n) => used.includes(['web', 'seek', 'app', 'buzz', 'rise'][n])).map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join('');
+  const basisText = {
+    web: '사이트를 찾는 사람이 얼마나 많은지 봅니다.', seek: '구글에서 업체 이름을 찾는 양을 봅니다.',
+    app: '구글 플레이에 표시된 다운로드 규모를 봅니다.', buzz: '디시인사이드에서 이름이 언급된 양을 봅니다.',
+    poll: `운영자가 ${pollNames.join('·')}에서 직접 검색해 센 언급 건수를 봅니다.`,
+    rise: '최근 몇 주 사이 웹 이용 규모가 얼마나 올랐는지 봅니다.',
+  };
+  const basis = used.map((k) => `<li><b>${LABELS[k]}</b> ${basisText[k]}</li>`).join('');
   const pool = rows.length < sites.length
     ? `후보 ${sites.length}곳을 매일 다시 줄 세워 상위 ${rows.length}곳을 보여 줍니다.`
     : `후보 ${rows.length}곳을 매일 다시 줄 세웁니다.`;

@@ -1,6 +1,92 @@
 {
- "note": "owner survey; null = not surveyed",
+ "note": "owner survey; null = not surveyed. counts are whole numbers the owner looked up by hand",
  "method": null,
  "surveyedOn": null,
- "rows": []
+ "rows": [
+  {
+   "site": "ondisk",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "kdisk",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filebogo",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "yesfile",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "wedisk",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filenori",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filekuki",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filesun",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filejo",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filemong",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filemaru",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "ssadafile",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filecity",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "todisk",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "filestar",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "geniefile",
+   "ruliweb": null,
+   "inven": null
+  },
+  {
+   "site": "bigfile",
+   "ruliweb": null,
+   "inven": null
+  }
+ ]
 }

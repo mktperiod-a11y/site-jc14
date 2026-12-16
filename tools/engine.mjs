@@ -1,7 +1,7 @@
 // Pure ranking engine. No clock, no randomness: same inputs give the same board.
 import { round } from './lib.mjs';
 
-export const METRICS = ['web', 'rise', 'app', 'buzz', 'seek'];
+export const METRICS = ['web', 'rise', 'app', 'buzz', 'seek', 'poll'];
 export const TRANSFORMS = ['log', 'pct', 'z'];
 
 export function checkRecipe(r) {
@@ -157,7 +157,7 @@ export function rank(recipe, inputs, prior) {
 
 // Builds engine inputs for one day from the stored observations.
 // series: { day: { id: { web, app, buzz } } }, statuses: latest per-site status per metric.
-export function prepare(sites, series, day, weeks, statuses = {}) {
+export function prepare(sites, series, day, weeks, statuses = {}, polled = {}) {
   const pick = (id, key, from, back = 6) => {
     for (let i = 0; i <= back; i += 1) {
       const d = new Date(Date.parse(`${from}T00:00:00Z`) - i * 86400000).toISOString().slice(0, 10);
@@ -185,6 +185,8 @@ export function prepare(sites, series, day, weeks, statuses = {}) {
         app: app !== null ? Math.log10(app + 1) : state('app', null),
         buzz: buzz !== null ? Math.log10(buzz + 1) : state('buzz', null),
         seek: seek !== null ? Math.log10(seek + 1) : state('seek', null),
+        // Hand-surveyed counts; until the owner fills them in, every site is a gap and the signal adds nothing.
+        poll: typeof polled[s.id] === 'number' ? Math.log10(polled[s.id] + 1) : 'gap',
       },
     };
   });

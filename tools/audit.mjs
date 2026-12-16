@@ -2,7 +2,7 @@
 // Findings name the place and the count, never the offending value.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { load, at, shownIds, EXIT } from './lib.mjs';
+import { load, at, shownIds, EXIT, SURVEYED } from './lib.mjs';
 
 const finds = [];
 const bad = (where, what) => finds.push(`${where}: ${what}`);
@@ -16,7 +16,23 @@ const walk = (dir) => (existsSync(dir) ? readdirSync(dir).flatMap((f) => {
 }) : []);
 const isText = (p) => /\.(html|css|js|mjs|json|xml|txt|svg|md|yml)$/.test(p);
 
+function checkSurvey() {
+  const survey = load('roster/survey.json', null);
+  if (!survey) return;
+  const known = new Set(sites.map((x) => x.id));
+  const filled = (survey.rows || []).some((r) => Object.keys(SURVEYED).some((k) => typeof r[k] === 'number'));
+  if (filled && !/^\d{4}-\d{2}-\d{2}$/.test(survey.surveyedOn || '')) bad('roster/survey', 'counts without a survey date');
+  if (filled && !survey.method) bad('roster/survey', 'counts without a stated method');
+  for (const r of survey.rows || []) {
+    if (!known.has(r.site)) bad('roster/survey', 'row for a site that is not listed');
+    for (const k of Object.keys(SURVEYED)) {
+      if (r[k] != null && !(Number.isInteger(r[k]) && r[k] >= 0)) bad('roster/survey', `count is not a whole number (${r.site}.${k})`);
+    }
+  }
+}
+
 function checkData() {
+  checkSurvey();
   const ids = new Set();
   for (const s of sites) {
     if (!/^[a-z0-9]+$/.test(s.id)) bad('roster/sites', 'id is not lowercase alphanumeric');

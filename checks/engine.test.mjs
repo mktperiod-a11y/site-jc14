@@ -197,3 +197,13 @@ test('a base lifts shown scores into the upper band without changing the order',
   for (const r of lifted) assert.ok(r.score >= 7 && r.score <= 10);
   assert.throws(() => checkRecipe(base({ base: 0.95 })), /base/);
 });
+
+test('hand-surveyed counts move the order only once they are filled in', () => {
+  const metrics = [{ key: 'web', weight: 50, via: 'log' }, { key: 'buzz', weight: 25, via: 'log' },
+    { key: 'poll', weight: 25, via: 'pct' }];
+  const recipe = checkRecipe(base({ metrics }));
+  const empty = [site('a', 5), site('b', 4), site('c', 3)].map((s) => ({ ...s, values: { ...s.values, poll: 'gap' } }));
+  assert.deepEqual(rank(recipe, empty, null).rows.map((r) => r.id), ['a', 'b', 'c']);
+  const tied = ['a', 'b', 'c'].map((id, n) => ({ id, name: id, values: { web: 3, buzz: 3, poll: n } }));
+  assert.deepEqual(rank(recipe, tied, null).rows.map((r) => r.id), ['c', 'b', 'a']);
+});
