@@ -50,6 +50,7 @@ const observed = (id, key) => {
   const e = raw.sites[id]?.[key];
   return e && (e.status === 'ok' || e.status === 'carried') && e.value != null ? e : null;
 };
+const view = load('roster/view.json', {});
 const shown = new Set(shownIds(sites, board));
 const rows = board
   ? board.rows.filter((r) => byId.has(r.id) && shown.has(r.id)).map((r) => ({ ...r, site: byId.get(r.id) }))
@@ -99,6 +100,7 @@ function moveMark(r) {
 // The web logo is the default mark. The app icon stands in only where no logo file exists.
 function brandMark(r) {
   const s = r.site;
+  if (view.logos === false) return '';
   if (has(`logo-${s.id}.webp`)) {
     const src = `{{root}}brand/logo-${s.id}.webp`;
     return `<span class="wb-logo-box"><img class="wb-logo" src="${src}" alt="${esc(s.name)} 로고" loading="lazy"></span>`;
@@ -267,10 +269,11 @@ ${script ? `<script src="${root}${assets.live}" defer></script>` : ''}
 
 const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
   .replace('<svg ', '<svg class="wb-mark" aria-hidden="true" ');
+const midLink = view.figures === false ? '<a href="{{root}}#buzz">커뮤니티</a>' : '<a href="{{root}}#figures">지표 비교</a>';
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
 <header class="wb-top"><div class="wb-top-in">
 <a class="wb-brand" href="{{root}}">${mark}<span>${BRAND}</span></a>
-<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">웹하드 순위</a><a href="{{root}}#figures">지표 비교</a>
+<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">웹하드 순위</a>${midLink}
 <a href="{{root}}#basis">선택 기준</a><a href="{{root}}#faq">자주 묻는 질문</a></nav>
 </div></header>
 `;
@@ -327,6 +330,13 @@ function home() {
     : `후보 ${rows.length}곳을 매일 다시 줄 세웁니다.`;
   const band = board?.floor ? ` 점수는 ${num(board.floor)}점부터 ${num(board.top)}점 사이로 바꿔 표시합니다.` : '';
   const day = board ? `${yy}년 ${mm}월 ${Number(cycle.slice(8))}일` : '';
+  const figureSec = view.figures === false ? '' : `<section class="wb-sec" id="figures" aria-labelledby="wb-fig-h">
+<h2 id="wb-fig-h">웹하드 지표 한눈에 비교</h2>
+<p>순위에 쓰인 숫자를 그대로 옮긴 표입니다. 웹 규모는 전 세계 사이트 가운데 순번이라 숫자가 작을수록 이용이 많다는 뜻이고,
+검색 관심은 가장 많이 찾는 곳을 100으로 둔 상대값입니다.</p>
+${figures()}
+</section>
+`;
   const main = `<main class="wb-wrap">
 <article class="wb-post">
 <header class="wb-lead">
@@ -343,13 +353,7 @@ ${topLine()}
 ${notes}
 <p class="wb-muted">혜택의 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. "확인 전" 혜택은 가입 전에 공식 페이지에서 확인하세요.</p>
 </section>
-<section class="wb-sec" id="figures" aria-labelledby="wb-fig-h">
-<h2 id="wb-fig-h">웹하드 지표 한눈에 비교</h2>
-<p>순위에 쓰인 숫자를 그대로 옮긴 표입니다. 웹 규모는 전 세계 사이트 가운데 순번이라 숫자가 작을수록 이용이 많다는 뜻이고,
-검색 관심은 가장 많이 찾는 곳을 100으로 둔 상대값입니다.</p>
-${figures()}
-</section>
-<section class="wb-sec" id="buzz" aria-labelledby="wb-buzz-h">
+${figureSec}<section class="wb-sec" id="buzz" aria-labelledby="wb-buzz-h">
 <h2 id="wb-buzz-h">커뮤니티 반영 현황</h2>
 ${sources()}
 </section>
@@ -443,7 +447,8 @@ putAsset('live', 'js', stripJs(readFileSync(at('ui/live.js'), 'utf8')));
 putAsset('hop', 'js', stripJs(readFileSync(at('ui/hop.js'), 'utf8')));
 const listed = new Set(rows.map((r) => r.id));
 for (const f of readdirSync(at('static/brand'))) {
-  if (listed.has(f.replace(/^(logo|icon)-/, '').replace(/\.webp$/, ''))) copyFileSync(at('static/brand', f), join(OUT, 'brand', f));
+  const mine = listed.has(f.replace(/^(logo|icon)-/, '').replace(/\.webp$/, ''));
+  if (view.logos !== false && mine) copyFileSync(at('static/brand', f), join(OUT, 'brand', f));
 }
 await makeIcons(at('ui/mark.svg'), OUT);
 if (existsSync(at('static/og.png'))) copyFileSync(at('static/og.png'), join(OUT, 'og.png'));
@@ -490,4 +495,4 @@ writeFileSync(join(OUT, 'robots.txt'), robots);
 const kinds = (r) => [['logo', `logo-${r.id}.webp`], ['icon', `icon-${r.id}.webp`]];
 const missing = rows.flatMap((r) => kinds(r).filter(([, f]) => !has(f)).map(([k]) => `${r.id}:${k}`));
 console.log(`render: ${rows.length} listed, board ${board ? board.cycle : 'pending'}, mode ${shared ? 'shared-host' : 'own-domain'}`);
-if (missing.length) console.log(`render: brand files missing -> ${missing.join(' ')}`);
+if (missing.length && view.logos !== false) console.log(`render: brand files missing -> ${missing.join(' ')}`);
