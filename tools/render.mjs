@@ -300,7 +300,6 @@ const menu = `<a href="{{root}}#rank">웹하드 순위</a>${midLink}
 const sidePanel = `<aside class="wb-side"><nav aria-label="섹션 바로가기">${menu}</nav></aside>`;
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
 <header class="wb-top"><div class="wb-top-in">
-<a class="wb-brand" href="{{root}}">${mark}<span>${BRAND}</span></a>
 <nav class="wb-nav" aria-label="섹션">${menu}</nav>
 </div></header>
 `;

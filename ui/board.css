@@ -186,11 +186,8 @@ small {
   color: var(--key);
 }
 @media (min-width: 1020px) {
-  .wb-top--side .wb-nav {
+  .wb-top--side {
     display: none;
-  }
-  .wb-top--side .wb-top-in {
-    max-width: 1150px;
   }
 }
 @media (max-width: 1019px) {
