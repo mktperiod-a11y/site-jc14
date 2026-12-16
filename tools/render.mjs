@@ -257,12 +257,12 @@ ${script ? `<script src="${root}${assets.live}" defer></script>` : ''}
 const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
   .replace('<svg ', '<svg class="wb-mark" aria-hidden="true" ');
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
-<header class="wb-rail">
+<header class="wb-rail"><div class="wb-rail-in">
 <a class="wb-brand" href="{{root}}">${mark}<span>${BRAND}</span></a>
 <nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">순위판</a><a href="{{root}}#buzz">커뮤니티</a>
 <a href="{{root}}#basis">기준</a><a href="{{root}}#faq">FAQ</a><a href="{{root}}terms/">약관</a></nav>
 <p class="wb-rail-note">매일 오전 다시 계산</p>
-</header>`;
+</div></header>`;
 const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p><b>서비스 안내</b> ${BRAND}는 공개된 자료로 웹하드 순위를 정리해 보여 주는 정보 페이지입니다.
 회원 가입·결제·파일 제공을 하지 않으며, 각 업체와 제휴·보증 관계를 뜻하지 않습니다.</p>
@@ -272,11 +272,9 @@ const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 구글 트렌드, 디시인사이드 공개 검색 결과.</p>
 <p class="wb-foot-links"><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
 </div></footer>`;
-const frame = (main) => `<div class="wb-app">${header}
-<div class="wb-pane">
+const frame = (main) => `${header}
 ${main}
-${footer}
-</div></div>`;
+${footer}`;
 
 function home() {
   const title = `${BRAND} | 웹하드 순위 · 추천, ${monthLabel} 디시 언급 반영 TOP ${rows.length}`;

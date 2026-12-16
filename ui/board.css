@@ -11,7 +11,6 @@
   --up: #d11a2a;
   --down: #1a55c0;
   --warn: #8a5a00;
-  --rail: 208px;
   --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", "Segoe UI", sans-serif;
 }
 * {
@@ -93,30 +92,29 @@ small {
   font-size: 13px;
 }
 
-/* Frame: a fixed dark rail beside one reading column */
-.wb-app {
-  display: grid;
-  grid-template-columns: var(--rail) minmax(0, 1fr);
-  min-height: 100vh;
-}
+/* Frame: one thin dark bar on top, one reading column below */
 .wb-rail {
   position: sticky;
   top: 0;
   z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 28px;
-  height: 100vh;
-  padding: 22px 0 20px;
   background: var(--ink);
   color: #fff;
 }
-.wb-brand {
+.wb-rail-in {
   display: flex;
   align-items: center;
+  gap: 8px;
+  max-width: 1152px;
+  margin: 0 auto;
+  padding: 0 36px;
+}
+.wb-brand {
+  display: flex;
+  flex: none;
+  align-items: center;
   gap: 10px;
-  min-height: 44px;
-  padding: 0 20px;
+  min-height: 52px;
+  margin-right: 12px;
   font-size: 17px;
   font-weight: 800;
   letter-spacing: -0.02em;
@@ -129,14 +127,16 @@ small {
 }
 .wb-nav {
   display: flex;
-  flex-direction: column;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 .wb-nav a {
   display: flex;
   align-items: center;
-  min-height: 46px;
-  padding: 0 20px;
-  border-left: 3px solid transparent;
+  min-height: 52px;
+  padding: 0 14px;
+  border-bottom: 3px solid transparent;
   color: #b9bfc8;
   font-weight: 600;
   text-decoration: none;
@@ -144,21 +144,18 @@ small {
 }
 .wb-nav a:hover,
 .wb-nav a:focus-visible {
-  border-left-color: #ff4b55;
-  background: #1b1e24;
+  border-bottom-color: #ff4b55;
   color: #fff;
 }
 .wb-rail-note {
-  margin-top: auto;
-  padding: 0 20px;
+  flex: none;
+  margin-left: auto;
   color: #8f97a3;
   font-size: 12px;
 }
-.wb-pane {
-  min-width: 0;
-}
 .wb-wrap {
-  max-width: 1080px;
+  max-width: 1152px;
+  margin: 0 auto;
   padding: 0 36px;
 }
 
@@ -706,43 +703,13 @@ h2 {
 
 /* Narrow screens: the rail folds into a top bar, rows stack */
 @media (max-width: 1023px) {
-  .wb-app {
-    display: block;
-  }
-  .wb-rail {
-    flex-direction: row;
-    align-items: center;
-    gap: 4px;
-    height: auto;
-    padding: 0;
-  }
-  .wb-brand {
-    flex: none;
-    padding: 0 8px 0 14px;
-    font-size: 15px;
-  }
-  .wb-nav {
-    flex-direction: row;
-    min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .wb-nav a {
-    min-height: 50px;
-    padding: 0 11px;
-    border-left: 0;
-    border-bottom: 3px solid transparent;
-  }
-  .wb-nav a:hover,
-  .wb-nav a:focus-visible {
-    border-bottom-color: #ff4b55;
+  .wb-rail-in {
+    padding: 0 20px;
   }
   .wb-rail-note {
     display: none;
   }
   .wb-wrap {
-    max-width: 860px;
-    margin: 0 auto;
     padding: 0 20px;
   }
   .wb-row {
@@ -753,6 +720,17 @@ h2 {
   }
 }
 @media (max-width: 719px) {
+  .wb-rail-in {
+    gap: 0;
+    padding: 0 0 0 14px;
+  }
+  .wb-brand {
+    margin-right: 4px;
+    font-size: 15px;
+  }
+  .wb-nav a {
+    padding: 0 11px;
+  }
   .wb-wrap {
     padding: 0 14px;
   }
@@ -842,8 +820,5 @@ h2 {
   .wb-keys,
   .wb-go {
     display: none;
-  }
-  .wb-app {
-    display: block;
   }
 }

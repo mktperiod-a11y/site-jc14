@@ -70,7 +70,7 @@ for (const width of WIDTHS) {
       if (r.right > vw + 1 || r.left < -1) out.push(`outside viewport <${el.tagName.toLowerCase()} class="${el.className}">`);
     }
     // Siblings inside a card or row must not overlap each other.
-    for (const host of document.querySelectorAll('.wb-row, .wb-lead, .wb-rail, .wb-sum, .wb-sec-head, .wb-src, .wb-basis')) {
+    for (const host of document.querySelectorAll('.wb-row, .wb-lead, .wb-rail-in, .wb-sum, .wb-sec-head, .wb-src, .wb-basis')) {
       const kids = [...host.children].filter((k) => box(k).width && getComputedStyle(k).position !== 'absolute');
       for (let i = 0; i < kids.length; i += 1) for (let j = i + 1; j < kids.length; j += 1) {
         const a = box(kids[i]);
