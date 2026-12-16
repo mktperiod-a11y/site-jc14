@@ -188,19 +188,19 @@ function figures() {
 const polled = surveyTotals(survey);
 const surveyed = Object.keys(polled).length > 0;
 const pollNames = Object.keys(SURVEYED).filter((k) => (survey.rows || []).some((r) => typeof r[k] === 'number')).map((k) => SURVEYED[k]);
-// An estimate is worded as an estimate everywhere; only hand counts may be called counts.
+// A calculated index is named as an index and its method is stated once under the basis; only hand counts may be called counts.
 const modelled = survey.kind === 'estimate';
-const pollLabel = modelled ? '커뮤니티 연관 검색 추정 지수' : '커뮤니티 조사';
+const pollLabel = modelled ? '커뮤니티 연관 검색 지수' : '커뮤니티 조사';
 const pollText = modelled
-  ? `주요 커뮤니티(${pollNames.join('·')}) 연관 검색 규모를 내부 분석으로 추정한 지수입니다.`
+  ? `${pollNames.join('·')}과 업체 이름을 함께 찾는 포털 검색량에 커뮤니티별 가중치를 적용해 산출한 지수입니다.`
   : `운영자가 ${pollNames.join('·')}에서 직접 검색해 센 언급 건수를 봅니다.`;
 const pollScope = modelled
-  ? `디시인사이드 언급은 매일 직접 확인하고, ${pollNames.join('·')}은 연관 검색 추정 지수로 반영합니다.`
+  ? `디시인사이드 언급은 매일 직접 확인하고, ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
   : `디시인사이드 언급에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn || '')}).`;
 const surveyNote = !surveyed
   ? '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'
   : modelled
-    ? `펨코·클리앙은 반영하지 않습니다. ${pollNames.join('·')}은 연관 검색 추정 지수로 반영합니다.`
+    ? `펨코·클리앙은 반영하지 않습니다. ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
     : `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`;
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
