@@ -188,19 +188,16 @@ function figures() {
 const polled = surveyTotals(survey);
 const surveyed = Object.keys(polled).length > 0;
 const pollNames = Object.keys(SURVEYED).filter((k) => (survey.rows || []).some((r) => typeof r[k] === 'number')).map((k) => SURVEYED[k]);
-// A calculated index is named as an index and its method is stated once under the basis; only hand counts may be called counts.
+// A calculated index is named as an index; only hand counts may be called counts.
 const modelled = survey.kind === 'estimate';
 const pollLabel = modelled ? '커뮤니티 연관 검색 지수' : '커뮤니티 조사';
-const pollText = modelled
-  ? `${pollNames.join('·')}과 업체 이름을 함께 찾는 포털 검색량에 커뮤니티별 가중치를 적용해 산출한 지수입니다.`
-  : `운영자가 ${pollNames.join('·')}에서 직접 검색해 센 언급 건수를 봅니다.`;
 const pollScope = modelled
   ? `디시인사이드 언급은 매일 직접 확인하고, ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
   : `디시인사이드 언급에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn || '')}).`;
 const surveyNote = !surveyed
   ? '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'
   : modelled
-    ? `펨코·클리앙은 반영하지 않습니다. ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
+    ? '펨코·클리앙은 현재 반영하지 않습니다.'
     : `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`;
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
@@ -222,16 +219,15 @@ const byWay = (word) => {
   const tail = (word.charCodeAt(word.length - 1) - 0xac00) % 28;
   return tail === 0 || tail === 8 ? '로' : '으로';
 };
-const howMany = ['', '한', '두', '세', '네', '다섯', '여섯'][used.length];
 
 const faq = [
   ['웹하드 어디가 좋냐고 물으면 무엇을 봐야 하나요?',
-    '이용자가 많은지, 앱이 꾸준히 쓰이는지, 요즘 커뮤니티에서 실제로 언급되는지를 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
+    '이용 규모와 커뮤니티 반응을 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
   ['디시 웹하드 순위와 같은 건가요?',
-    '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시에서 각 웹하드가 얼마나 언급되는지를 여러 지표 중 하나로 반영한 것입니다.'],
+    '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시 언급을 여러 지표 중 하나로 반영합니다.'],
   ['펨코·클리앙 웹하드 순위도 반영되나요?', surveyNote],
   ['점수는 어떻게 읽나요?',
-    `${howMany} 가지 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.`],
+    '여러 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
     '특정 업체를 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터, 자동 결제 조건, 공식 앱 등록 여부를 직접 확인하세요.'],
   ['가입 혜택은 지금도 그대로인가요?',
@@ -343,17 +339,7 @@ function home() {
     board ? { '@context': 'https://schema.org', '@type': 'WebPage', name: title, dateModified: board.changedAt, inLanguage: 'ko' } : null,
   ].filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
-  const basisText = {
-    web: '사이트를 찾는 사람이 얼마나 많은지 봅니다.', seek: '구글에서 업체 이름을 찾는 양을 봅니다.',
-    app: '구글 플레이에 표시된 다운로드 규모를 봅니다.', buzz: '디시인사이드에서 이름이 언급된 양을 봅니다.',
-    poll: pollText,
-    rise: '최근 몇 주 사이 웹 이용 규모가 얼마나 올랐는지 봅니다.',
-  };
-  const basis = used.map((k) => `<li><b>${LABELS[k]}</b> ${basisText[k]}</li>`).join('');
-  const pool = rows.length < sites.length
-    ? `후보 ${sites.length}곳을 매일 다시 줄 세워 상위 ${rows.length}곳을 보여 줍니다.`
-    : `후보 ${rows.length}곳을 매일 다시 줄 세웁니다.`;
-  const band = board?.floor ? ` 점수는 ${num(board.floor)}점부터 ${num(board.top)}점 사이로 바꿔 표시합니다.` : '';
+  const basis = used.map((k) => LABELS[k]).join(' · ');
   const day = board ? `${yy}년 ${mm}월 ${Number(cycle.slice(8))}일` : '';
   const figureSec = view.figures === false ? '' : `<section class="wb-sec" id="figures" aria-labelledby="wb-fig-h">
 <h2 id="wb-fig-h">웹하드 지표 한눈에 비교</h2>
@@ -384,10 +370,9 @@ ${sources()}
 </section>
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
 <h2 id="wb-basis-h">순위 기준</h2>
-<p>광고 문구나 가입 혜택 크기만 보고 고르면 실제로 많이 쓰이는 곳과 어긋나기 쉽습니다. 그래서 이 순위는 밖에서 확인할 수 있는
-숫자 ${howMany} 가지만 씁니다.</p>
-<ul class="wb-basis">${basis}</ul>
-<p>${howMany} 가지를 합친 종합점수 순서이며, ${pool}${band}</p>
+<p>광고 문구나 혜택 크기가 아니라 밖에서 확인되는 이용 지표로 순위를 정합니다.</p>
+<p class="wb-basis"><b>반영 항목</b> ${basis}</p>
+<p>세부 산식과 비중은 공개하지 않으며, 순위는 매일 한 번 다시 계산합니다.</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
 <h2 id="wb-faq-h">자주 묻는 질문</h2>

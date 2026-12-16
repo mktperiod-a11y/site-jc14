@@ -526,11 +526,10 @@ h2 small {
 /* Basis */
 .wb-basis {
   margin-top: 12px;
-  padding-left: 20px;
-  list-style: disc;
 }
-.wb-basis li {
-  margin-top: 4px;
+.wb-basis b {
+  margin-right: 8px;
+  color: var(--key);
 }
 
 /* FAQ */
