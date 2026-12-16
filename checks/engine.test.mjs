@@ -93,7 +93,7 @@ test('recipes outside the allowed ranges are rejected', () => {
   assert.throws(() => checkRecipe(base({ metrics: [{ key: 'web', weight: 55, via: 'log' }, { key: 'rise', weight: 30, via: 'log' },
     { key: 'app', weight: 15, via: 'log' }] })), /weight/);
   const still = base().metrics.filter((m) => m.key !== 'rise').map((m, i) => ({ ...m, weight: i ? 30 : 40 }));
-  assert.throws(() => checkRecipe(base({ metrics: still })), /change metric/);
+  assert.doesNotThrow(() => checkRecipe(base({ metrics: still })));
   assert.throws(() => checkRecipe(base({ keep: 0.3 })), /keep/);
   assert.throws(() => checkRecipe(base({ margin: 0.9 })), /margin/);
 });

@@ -201,6 +201,11 @@ function sources() {
 <p class="wb-muted">${scope}</p></div></div>`;
 }
 
+// Which signals the current board was built from; before the first board, all of them are named.
+const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시 언급량', rise: '최근 상승세' };
+const used = board?.parts ? Object.keys(LABELS).filter((k) => Object.values(board.parts).some((p) => k in p)) : Object.keys(LABELS);
+const howMany = ['', '한', '두', '세', '네', '다섯'][used.length];
+
 const faq = [
   ['웹하드 어디가 좋냐고 물으면 무엇을 봐야 하나요?',
     '이용자가 많은지, 앱이 꾸준히 쓰이는지, 요즘 커뮤니티에서 실제로 언급되는지를 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
@@ -208,7 +213,7 @@ const faq = [
     '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시에서 각 웹하드가 얼마나 언급되는지를 여러 지표 중 하나로 반영한 것입니다.'],
   ['펨코·클리앙 웹하드 순위도 반영되나요?', surveyNote],
   ['점수는 어떻게 읽나요?',
-    '다섯 가지 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
+    `${howMany} 가지 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.`],
   ['안전한 웹하드는 어떻게 고르나요?',
     '특정 업체를 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터, 자동 결제 조건, 공식 앱 등록 여부를 직접 확인하세요.'],
   ['가입 혜택은 지금도 그대로인가요?',
@@ -301,7 +306,7 @@ function home() {
 <span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
   const lead = board
-    ? `웹 이용 규모·검색 관심도·앱 다운로드·디시 언급량·최근 상승세로 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
+    ? `${used.map((k) => LABELS[k]).join('·')}으로 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
     : `후보 ${rows.length}곳의 첫 순위를 계산하고 있습니다. 계산이 끝나면 이 자리에 순위가 표시됩니다.`;
   const notes = [
     anyAd ? '<p class="wb-note">"광고·제휴" 표시가 있는 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>' : '',
@@ -324,7 +329,7 @@ function home() {
     ['웹 이용 규모', '사이트를 찾는 사람이 얼마나 많은지 봅니다.'], ['검색 관심도', '구글에서 업체 이름을 찾는 양을 봅니다.'],
     ['앱 다운로드', '구글 플레이에 표시된 다운로드 규모를 봅니다.'], ['커뮤니티 언급', '디시인사이드에서 이름이 언급된 양을 봅니다.'],
     ['최근 상승세', '최근 몇 주 사이 웹 이용 규모가 얼마나 올랐는지 봅니다.'],
-  ].map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join('');
+  ].filter((_, n) => used.includes(['web', 'seek', 'app', 'buzz', 'rise'][n])).map(([k, v]) => `<li><b>${k}</b> ${v}</li>`).join('');
   const pool = rows.length < sites.length
     ? `후보 ${sites.length}곳을 매일 다시 줄 세워 상위 ${rows.length}곳을 보여 줍니다.`
     : `후보 ${rows.length}곳을 매일 다시 줄 세웁니다.`;
@@ -360,9 +365,9 @@ ${sources()}
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
 <h2 id="wb-basis-h">순위 기준</h2>
 <p>광고 문구나 가입 혜택 크기만 보고 고르면 실제로 많이 쓰이는 곳과 어긋나기 쉽습니다. 그래서 이 순위는 밖에서 확인할 수 있는
-숫자 다섯 가지만 씁니다.</p>
+숫자 ${howMany} 가지만 씁니다.</p>
 <ul class="wb-basis">${basis}</ul>
-<p>다섯 가지를 합친 종합점수 순서이며, ${pool}${band}</p>
+<p>${howMany} 가지를 합친 종합점수 순서이며, ${pool}${band}</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
 <h2 id="wb-faq-h">자주 묻는 질문</h2>

@@ -10,7 +10,6 @@ export function checkRecipe(r) {
   if (r.metrics.length < 3 || r.metrics.length > 5) fail('needs 3-5 metrics');
   const keys = r.metrics.map((m) => m.key);
   if (new Set(keys).size !== keys.length) fail('duplicate metric');
-  if (!keys.includes('rise')) fail('needs a change metric');
   let sum = 0;
   for (const m of r.metrics) {
     if (!METRICS.includes(m.key)) fail(`unknown metric ${m.key}`);
