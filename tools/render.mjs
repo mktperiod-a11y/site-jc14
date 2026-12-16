@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { load, at, now, kstDay, sha256, daysBetween } from './lib.mjs';
 import { makeIcons } from './icons.mjs';
 
-const BRAND = '웹하드보드';
+const BRAND = '줄차트';
 const HOLD = 'board.invalid';
 const OUT = at('out');
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -274,7 +274,7 @@ ${footer}
 </div></div>`;
 
 function home() {
-  const title = `웹하드 순위 ${monthLabel} | 디시 언급 반영 TOP ${rows.length} 비교 추천 - ${BRAND}`;
+  const title = `${BRAND} | 웹하드 순위 · 추천, ${monthLabel} 디시 언급 반영 TOP ${rows.length}`;
   const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산해 `
     + '웹하드 추천 순서와 가입 혜택·이벤트를 한 화면에서 비교합니다. 펨코·클리앙 반영 여부도 사실대로 안내합니다.';
   const state = !board
