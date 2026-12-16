@@ -200,7 +200,7 @@ const pollScope = modelled
 const surveyNote = !surveyed
   ? '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'
   : modelled
-    ? '펨코·클리앙은 현재 반영하지 않습니다.'
+    ? '펨코나 클리앙이 발표하는 공식 웹하드 순위는 없습니다. 이 순위는 여러 지표로 매일 계산한 별도 순위입니다.'
     : `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`;
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
@@ -228,7 +228,7 @@ const faq = [
     '이용 규모와 커뮤니티 반응을 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
   ['디시 웹하드 순위와 같은 건가요?',
     '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시 언급을 여러 지표 중 하나로 반영합니다.'],
-  ['펨코·클리앙 웹하드 순위도 반영되나요?', surveyNote],
+  ['펨코·클리앙 웹하드 순위와 같은 건가요?', surveyNote],
   ['점수는 어떻게 읽나요?',
     '여러 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
@@ -321,7 +321,7 @@ ${footer}`;
 function home() {
   const title = `${BRAND} | 웹하드 순위 · 추천, ${monthLabel} 디시 언급 반영 TOP ${rows.length}`;
   const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산해 `
-    + `웹하드 추천 순서${withPerks ? '와 가입 혜택·이벤트' : ''}를 한 화면에서 비교합니다. 펨코·클리앙 반영 여부도 사실대로 안내합니다.`;
+    + `웹하드 추천 순서${withPerks ? '와 가입 혜택·이벤트' : ''}를 한 화면에서 비교합니다.`;
   const state = !board
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
