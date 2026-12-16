@@ -163,39 +163,35 @@ small {
   position: sticky;
   top: 16px;
   margin-top: 24px;
-  padding: 16px 10px 10px;
+  padding: 10px;
   border-radius: 10px;
   background: #fff;
-}
-.wb-side h2 {
-  padding: 0 8px 10px;
-  border-bottom: 2px solid var(--key);
-  font-size: 15px;
-}
-.wb-side ol {
-  margin-top: 6px;
 }
 .wb-side a {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
-  border-radius: 6px;
-  color: inherit;
-  font-size: 14px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-left: 3px solid transparent;
+  border-radius: 4px;
+  color: var(--ink);
+  font-size: 15px;
+  font-weight: 600;
   text-decoration: none;
 }
 .wb-side a:hover,
 .wb-side a:focus-visible {
+  border-left-color: var(--key);
   background: var(--key-soft);
   color: var(--key);
 }
-.wb-side-no {
-  flex: none;
-  width: 20px;
-  font-weight: 700;
-  text-align: center;
-  color: var(--key);
+@media (min-width: 1020px) {
+  .wb-top--side .wb-nav {
+    display: none;
+  }
+  .wb-top--side .wb-top-in {
+    max-width: 1150px;
+  }
 }
 @media (max-width: 1019px) {
   .wb-cols {

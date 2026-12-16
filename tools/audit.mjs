@@ -150,7 +150,7 @@ function checkOut() {
   if (anyLink !== home.includes('제휴 링크이며')) bad('out/index', 'partner notice does not match partner links');
   const adRows = board ? board.rows.filter((r) => r.flag === 'ad' && listed.includes(r.id)).length : 0;
   if ((adRows > 0) !== home.includes('참고 순위입니다')) bad('out/index', 'operating notice does not match flagged rows');
-  if (home.split('class="wb-ad"').length - 1 !== adRows * 2) bad('out/index', 'ad label count differs from flagged rows');
+  if (home.split('class="wb-ad"').length - 1 !== adRows) bad('out/index', 'ad label count differs from flagged rows');
 }
 
 const mode = process.argv.slice(2);

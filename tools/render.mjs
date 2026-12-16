@@ -115,16 +115,6 @@ function goLink(r) {
   const rel = r.site.link ? ' rel="sponsored nofollow noopener"' : ' rel="nofollow noopener"';
   return `<a class="wb-go" href="{{root}}${EXIT}/${r.id}.html"${rel}><span class="wb-sr">${esc(r.site.name)} </span>바로가기</a>`;
 }
-// Left shortcut panel on wide screens: the same exit links as the cards, in rank order.
-function sidePanel() {
-  const items = rows.map((r) => {
-    const rel = r.site.link ? 'sponsored nofollow noopener' : 'nofollow noopener';
-    const no = r.rank ? `<span class="wb-side-no">${r.rank}</span>` : '';
-    return `<li><a href="{{root}}${EXIT}/${r.id}.html" rel="${rel}">${no}<span>${esc(r.site.name)}</span>${adBadge(r)}</a></li>`;
-  }).join('\n');
-  return `<aside class="wb-side" aria-labelledby="wb-side-h"><h2 id="wb-side-h">웹하드 바로가기</h2>
-<ol>${items}</ol></aside>`;
-}
 const withPerks = view.perks !== false;
 function perkLine(id) {
   const list = perksOf(id);
@@ -304,11 +294,14 @@ ${script ? `<script src="${root}${assets.live}" defer></script>` : ''}
 const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
   .replace('<svg ', '<svg class="wb-mark" aria-hidden="true" ');
 const midLink = view.figures === false ? '<a href="{{root}}#buzz">커뮤니티</a>' : '<a href="{{root}}#figures">지표 비교</a>';
+const menu = `<a href="{{root}}#rank">웹하드 순위</a>${midLink}
+<a href="{{root}}#basis">선택 기준</a><a href="{{root}}#faq">자주 묻는 질문</a>`;
+// On wide screens the home page shows the menu as a left panel and hides the copy in the top bar.
+const sidePanel = `<aside class="wb-side"><nav aria-label="섹션 바로가기">${menu}</nav></aside>`;
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
 <header class="wb-top"><div class="wb-top-in">
 <a class="wb-brand" href="{{root}}">${mark}<span>${BRAND}</span></a>
-<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">웹하드 순위</a>${midLink}
-<a href="{{root}}#basis">선택 기준</a><a href="{{root}}#faq">자주 묻는 질문</a></nav>
+<nav class="wb-nav" aria-label="섹션">${menu}</nav>
 </div></header>
 `;
 const footer = `<footer class="wb-foot"><div class="wb-wrap">
@@ -366,7 +359,7 @@ ${figures()}
 </section>
 `;
   const main = `<div class="wb-cols">
-${sidePanel()}
+${sidePanel}
 <main class="wb-main">
 <article class="wb-post">
 <header class="wb-lead">
@@ -400,7 +393,8 @@ ${sources()}
 </article>
 </main>
 </div>`;
-  return shell({ root: './', title, description, body: frame(main), head: `${feed}\n${ld}` });
+  return shell({ root: './', title, description, body: frame(main).replace('class="wb-top"', 'class="wb-top wb-top--side"'),
+    head: `${feed}\n${ld}` });
 }
 
 function hop(site) {
