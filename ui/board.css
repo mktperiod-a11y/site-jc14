@@ -529,40 +529,23 @@ h2 {
 
 /* Community status */
 .wb-src {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-.wb-src li {
-  padding: 14px 16px 14px 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 24px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--rule);
 }
-.wb-src li + li {
-  padding-left: 16px;
-  border-left: 1px solid var(--hair);
-}
-.wb-src h3 {
-  display: inline;
-  margin-right: 8px;
+.wb-src-n {
+  flex: none;
+  font-size: 26px;
   font-weight: 800;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
 }
-.wb-flag {
-  display: inline-block;
-  padding: 0 6px;
-  border: 1px solid var(--rule);
-  color: var(--mute);
-  font-size: 11px;
-  font-weight: 700;
-  white-space: nowrap;
-}
-.wb-flag--on {
-  border-color: var(--key);
-  background: var(--key);
-  color: #fff;
-}
-.wb-src p {
-  margin-top: 6px;
-  color: var(--mute);
-  font-size: 13px;
+.wb-src > div {
+  flex: 1;
+  min-width: 240px;
 }
 
 /* Basis */
@@ -829,14 +812,8 @@ h2 {
   .wb-val {
     min-width: 0;
   }
-  .wb-src,
   .wb-basis {
     grid-template-columns: 1fr;
-  }
-  .wb-src li,
-  .wb-src li + li {
-    padding: 12px 0;
-    border-left: 0;
   }
   .wb-basis li,
   .wb-basis li + li {

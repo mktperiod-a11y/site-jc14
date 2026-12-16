@@ -180,13 +180,12 @@ function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
   const sum = seen.reduce((n, [, e]) => n + e.value, 0);
   const names = seen.filter(([, e]) => e.value > 0).slice(0, 3).map(([r]) => esc(r.site.name)).join(' · ');
-  const dc = seen.length
-    ? `최근 90일 동안 확인된 언급 ${num(sum)}건${names ? `. 많이 언급된 곳: ${names}` : ''}`
-    : '언급 수집을 준비하고 있습니다.';
-  const wait = surveyed ? `운영자가 직접 조사한 값을 반영합니다(조사일 ${esc(survey.surveyedOn)}).` : '직접 조사가 끝나면 조사일과 함께 반영합니다.';
-  const cell = (name, on, text) => `<li><h3>${name} 웹하드 순위</h3>`
-    + `<span class="wb-flag${on ? ' wb-flag--on' : ''}">${on ? '반영 중' : '반영 전'}</span><p>${text}</p></li>`;
-  return `<ul class="wb-src">${cell('디시', seen.length > 0, dc)}${cell('펨코', surveyed, wait)}${cell('클리앙', surveyed, wait)}</ul>`;
+  const count = seen.length ? `<b class="wb-src-n">${num(sum)}건</b>` : '<b class="wb-src-n">수집 준비 중</b>';
+  const scope = surveyed
+    ? `디시인사이드 언급과 운영자가 직접 조사한 펨코·클리앙 언급을 함께 봅니다(조사일 ${esc(survey.surveyedOn)}).`
+    : '지금은 디시인사이드 언급을 반영하며, 펨코·클리앙은 직접 조사가 끝나면 조사일과 함께 더합니다.';
+  return `<div class="wb-src">${count}<div><p>최근 90일 동안 커뮤니티에서 확인된 웹하드 언급입니다.${names ? ` 많이 언급된 곳: ${names}` : ''}</p>
+<p class="wb-muted">${scope}</p></div></div>`;
 }
 
 const faq = [
@@ -337,7 +336,7 @@ ${notes}
 가입 전에 공식 페이지에서 확인하세요.</p>
 </section>
 <section class="wb-sec" id="buzz" aria-labelledby="wb-buzz-h">
-<div class="wb-sec-head"><h2 id="wb-buzz-h">디시·펨코·클리앙 반영 현황</h2></div>
+<div class="wb-sec-head"><h2 id="wb-buzz-h">커뮤니티 반영 현황</h2></div>
 ${sources()}
 </section>
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
