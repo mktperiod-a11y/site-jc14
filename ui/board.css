@@ -141,6 +141,10 @@ small {
   text-decoration: none;
   white-space: nowrap;
 }
+.wb-nav a[aria-current] {
+  color: var(--key);
+  font-weight: 700;
+}
 .wb-nav a:hover,
 .wb-nav a:focus-visible {
   color: var(--key);
@@ -186,6 +190,7 @@ small {
   font-weight: 600;
   text-decoration: none;
 }
+.wb-side nav a[aria-current],
 .wb-side nav a:hover,
 .wb-side nav a:focus-visible {
   border-left-color: var(--key);
@@ -584,6 +589,13 @@ h2 small {
 .wb-basis b {
   margin-right: 8px;
   color: var(--key);
+}
+
+.wb-part {
+  margin-top: 20px;
+}
+.wb-part > p + p {
+  margin-top: 12px;
 }
 
 /* FAQ */

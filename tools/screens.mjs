@@ -135,7 +135,7 @@ for (const width of [320, 1440]) {
   const sites = load('roster/sites.json').filter((s) => shownIds(load('roster/sites.json'), board).includes(s.id));
   for (const s of sites) if (!text.includes(s.name)) flag('no-script', 'a listed name is missing');
   if (board && !/1위/.test(text)) flag('no-script', 'ranks missing');
-  if (!text.includes('순위 기준') || !text.includes('가입')) flag('no-script', 'basis or perks missing');
+  if (!text.includes('선택 기준') || !text.includes('바로가기')) flag('no-script', 'menu or links missing');
   if (await page.locator('.wb-row a.wb-go').count() < sites.length) flag('no-script', 'go links missing');
   if (await page.locator('[data-keys]').isVisible()) flag('no-script', 'script-only controls are visible');
   await ctx.close();
