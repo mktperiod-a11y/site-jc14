@@ -160,11 +160,15 @@ small {
   grid-template-columns: 190px minmax(0, 900px);
   gap: 20px;
   justify-content: center;
-  align-items: start;
   padding: 0 20px;
+}
+.wb-main {
+  display: flex;
+  flex-direction: column;
 }
 .wb-side {
   position: sticky;
+  align-self: start;
   top: 16px;
   margin-top: 24px;
   padding: 10px;
@@ -211,7 +215,7 @@ small {
   }
 }
 .wb-post {
-  min-height: 680px;
+  flex: 1;
   margin-top: 24px;
   padding: 32px 36px 40px;
   border-radius: 10px;
