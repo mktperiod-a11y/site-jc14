@@ -197,11 +197,6 @@ const pollLabel = modelled ? '커뮤니티 연관 검색 지수' : '커뮤니티
 const pollScope = modelled
   ? `디시인사이드 언급은 매일 직접 확인하고, ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
   : `디시인사이드 언급에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn || '')}).`;
-const surveyNote = !surveyed
-  ? '펨코·클리앙 같은 다른 커뮤니티는 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'
-  : modelled
-    ? '펨코나 클리앙이 발표하는 공식 웹하드 순위는 없습니다. 이 순위는 여러 지표로 매일 계산한 별도 순위입니다.'
-    : `${pollNames.join('·')} 언급은 운영자가 직접 검색해 센 값이며 순위에 반영합니다(조사일 ${esc(survey.surveyedOn)}).`;
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
   const sum = seen.reduce((n, [, e]) => n + e.value, 0);
@@ -228,7 +223,6 @@ const faq = [
     '이용 규모와 커뮤니티 반응을 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
   ['디시 웹하드 순위와 같은 건가요?',
     '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시 언급을 여러 지표 중 하나로 반영합니다.'],
-  ['펨코·클리앙 웹하드 순위와 같은 건가요?', surveyNote],
   ['점수는 어떻게 읽나요?',
     '여러 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
