@@ -1,7 +1,7 @@
 // Builds the static site into out/ from stored data. Nothing here talks to the network.
 import { readFileSync, writeFileSync, mkdirSync, rmSync, copyFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { load, at, now, kstDay, sha256, daysBetween } from './lib.mjs';
+import { load, at, now, kstDay, sha256, daysBetween, shownIds } from './lib.mjs';
 import { makeIcons } from './icons.mjs';
 
 const BRAND = '줄차트';
@@ -50,8 +50,9 @@ const observed = (id, key) => {
   const e = raw.sites[id]?.[key];
   return e && (e.status === 'ok' || e.status === 'carried') && e.value != null ? e : null;
 };
+const shown = new Set(shownIds(sites, board));
 const rows = board
-  ? board.rows.filter((r) => byId.has(r.id)).map((r) => ({ ...r, site: byId.get(r.id) }))
+  ? board.rows.filter((r) => byId.has(r.id) && shown.has(r.id)).map((r) => ({ ...r, site: byId.get(r.id) }))
   : [...sites].sort((a, b) => (a.name < b.name ? -1 : 1)).map((s) => ({ id: s.id, rank: null, move: null, site: s }));
 const anyLink = rows.some((r) => r.site.link);
 const anyAd = rows.some((r) => r.flag === 'ad');
@@ -64,10 +65,15 @@ const reach = (key) => {
   return list.length ? [Math.min(...list), Math.max(...list)] : [1, 1];
 };
 const spans = { web: reach('web'), app: reach('app'), buzz: reach('buzz'), seek: reach('seek') };
-const topScore = Math.max(...rows.map((r) => r.score ?? 0), 1);
+const scores = rows.map((r) => r.score).filter((v) => v != null);
+const [lowScore, topScore] = scores.length ? [Math.min(...scores), Math.max(...scores)] : [0, 1];
 const ln = (x) => Math.log(Math.max(x, 1));
 function figure(r, key) {
-  if (key === 'total') return r.score == null ? null : { bar: (100 * r.score) / topScore, text: `${num(r.score)}점` };
+  if (key === 'total') {
+    if (r.score == null) return null;
+    const from = board?.floor ? lowScore : 0;
+    return { bar: topScore === from ? 100 : 8 + (92 * (r.score - from)) / (topScore - from), text: `${num(r.score)}점` };
+  }
   const e = observed(r.id, key);
   if (!e) return null;
   const [lo, hi] = spans[key];
@@ -312,6 +318,10 @@ function home() {
     ['앱 다운로드', '구글 플레이 다운로드 규모'], ['커뮤니티 언급', '디시인사이드에서 언급된 양'],
     ['최근 상승세', '최근 몇 주 사이 얼마나 올랐는지'],
   ].map(([k, v], i) => `<li><span class="wb-basis-n">0${i + 1}</span><b>${k}</b><span>${v}</span></li>`).join('');
+  const pool = rows.length < sites.length
+    ? `후보 ${sites.length}곳을 매일 다시 줄 세워 상위 ${rows.length}곳을 보여 줍니다.`
+    : `후보 ${rows.length}곳을 매일 다시 줄 세웁니다.`;
+  const band = board?.floor ? ` 점수는 ${num(board.floor)}점부터 ${num(board.top)}점 사이로 바꿔 표시합니다.` : '';
   const main = `<main class="wb-wrap">
 <section class="wb-lead" aria-labelledby="wb-h1">
 <h1 id="wb-h1">${monthLabel} 웹하드 순위</h1>
@@ -333,7 +343,7 @@ ${sources()}
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
 <div class="wb-sec-head"><h2 id="wb-basis-h">순위 기준</h2></div>
 <ol class="wb-basis">${basis}</ol>
-<p class="wb-muted">다섯 가지를 합친 종합점수 순서이며, 후보 ${rows.length}곳을 매일 다시 줄 세웁니다.</p>
+<p class="wb-muted">다섯 가지를 합친 종합점수 순서이며, ${pool}${band}</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
 <div class="wb-sec-head"><h2 id="wb-faq-h">자주 묻는 질문</h2></div>

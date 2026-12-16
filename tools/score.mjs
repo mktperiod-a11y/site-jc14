@@ -61,6 +61,7 @@ const next = {
   rows: result.rows,
   parts: result.parts,
   pending: result.pending,
+  ...(recipe.base ? { floor: recipe.scale * recipe.base, top: recipe.scale } : {}),
   filled: result.filled,
 };
 const settled = (b) => stable({ ...b, checkedAt: 0 });

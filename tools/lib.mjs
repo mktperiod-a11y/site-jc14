@@ -33,6 +33,13 @@ export function stable(value) {
   return JSON.stringify(value);
 }
 
+// How many ranked sites the page shows. Sites past the cut stay scored as candidates and can move in on a later day.
+export function shownIds(sites, board) {
+  const cap = load('roster/view.json', {}).listed;
+  if (!board) return sites.map((s) => s.id);
+  return board.rows.filter((r) => !cap || r.rank <= cap).map((r) => r.id);
+}
+
 export const sha256 = (text) => createHash('sha256').update(text).digest('hex');
 
 const DAY = 86400000;

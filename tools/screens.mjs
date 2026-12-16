@@ -5,7 +5,7 @@ import { readFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { createRequire } from 'node:module';
 import { execSync } from 'node:child_process';
-import { at, load } from './lib.mjs';
+import { at, load, shownIds } from './lib.mjs';
 
 const require = createRequire(import.meta.url);
 let chromium;
@@ -151,8 +151,8 @@ for (const width of [320, 1440]) {
   const { ctx, page } = await open(390, { javaScriptEnabled: false });
   await page.goto(base, { waitUntil: 'load' });
   const text = await page.locator('body').innerText();
-  const sites = load('roster/sites.json');
   const board = load('journal/board.json', null);
+  const sites = load('roster/sites.json').filter((s) => shownIds(load('roster/sites.json'), board).includes(s.id));
   for (const s of sites) if (!text.includes(s.name)) flag('no-script', 'a listed name is missing');
   if (board && !/1위/.test(text)) flag('no-script', 'ranks missing');
   if (!text.includes('순위 기준') || !text.includes('가입')) flag('no-script', 'basis or perks missing');
@@ -164,7 +164,8 @@ for (const width of [320, 1440]) {
 // Redirect pages: record where each one lands; outside requests are stopped at the door.
 const landed = {};
 {
-  const sites = load('roster/sites.json');
+  const all = load('roster/sites.json');
+  const sites = all.filter((s) => shownIds(all, load('journal/board.json', null)).includes(s.id));
   for (const s of sites) {
     const { ctx, page } = await open(390);
     let dest = null;

@@ -2,7 +2,7 @@
 // Findings name the place and the count, never the offending value.
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
-import { load, at } from './lib.mjs';
+import { load, at, shownIds } from './lib.mjs';
 
 const finds = [];
 const bad = (where, what) => finds.push(`${where}: ${what}`);
@@ -74,7 +74,7 @@ function checkOut() {
   }
   if (files.some((f) => /\.(json|mjs|md|yml)$/.test(f))) bad('out', 'data or source file leaked into the build');
   const board = load('journal/board.json', null);
-  const listed = board ? board.rows.map((r) => r.id) : sites.map((s) => s.id);
+  const listed = shownIds(sites, board);
   const goDirs = existsSync(join(out, 'go')) ? readdirSync(join(out, 'go')) : [];
   for (const id of listed) if (!goDirs.includes(id)) bad('out/go', `page missing (${id})`);
   for (const id of goDirs) if (!listed.includes(id)) bad('out/go', 'page for a site that is not listed');
@@ -132,7 +132,7 @@ function checkOut() {
   if (existsSync(map) && /\/go\//.test(readFileSync(map, 'utf8'))) bad('out/sitemap', 'go page listed');
   const anyLink = sites.some((s) => s.link && listed.includes(s.id));
   if (anyLink !== home.includes('제휴 링크이며')) bad('out/index', 'partner notice does not match partner links');
-  const adRows = board ? board.rows.filter((r) => r.flag === 'ad').length : 0;
+  const adRows = board ? board.rows.filter((r) => r.flag === 'ad' && listed.includes(r.id)).length : 0;
   if ((adRows > 0) !== home.includes('참고 순위입니다')) bad('out/index', 'operating notice does not match flagged rows');
   if (home.split('class="wb-ad"').length - 1 !== adRows) bad('out/index', 'ad label count differs from flagged rows');
 }

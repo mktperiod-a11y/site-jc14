@@ -189,3 +189,11 @@ test('a site that left the roster leaves no stale rank behind', () => {
   assert.deepEqual(out.rows.map((r) => r.rank), [1, 2, 3, 4]);
   assert.equal(out.rows.find((r) => r.id === 'c').move, 1);
 });
+
+test('a base lifts shown scores into the upper band without changing the order', () => {
+  const plain = rank(checkRecipe(base({ scale: 10 })), five(), null).rows;
+  const lifted = rank(checkRecipe(base({ scale: 10, base: 0.7 })), five(), null).rows;
+  assert.deepEqual(lifted.map((r) => r.id), plain.map((r) => r.id));
+  for (const r of lifted) assert.ok(r.score >= 7 && r.score <= 10);
+  assert.throws(() => checkRecipe(base({ base: 0.95 })), /base/);
+});

@@ -23,6 +23,7 @@ export function checkRecipe(r) {
   if (![2, 3, 4].includes(r.weeks)) fail('weeks');
   if (!['prev', 'first', 'name'].includes(r.tie)) fail('tie');
   if (![100, 10, 1000].includes(r.scale)) fail('scale');
+  if (r.base != null && !(r.base >= 0 && r.base <= 0.8)) fail('base');
   if (r.stars && !(r.stars.floor >= 3.4 && r.stars.floor <= 3.8)) fail('stars floor');
   if (!(r.margin >= 0.1 && r.margin <= 0.6)) fail('margin');
   const spans = r.lift || [];
@@ -139,12 +140,14 @@ export function rank(recipe, inputs, prior) {
   const out = rows.map((r, i) => {
     const before = prevRank.get(r.id);
     const total = shown.get(r.id);
+    // An optional base lifts the shown number into the upper part of the scale; order and gaps keep their proportions.
+    const seen = 100 * (recipe.base || 0) + (1 - (recipe.base || 0)) * total;
     const row = {
       id: r.id,
       rank: i + 1,
       prev: before ?? null,
       move: before == null ? (prior ? 'new' : 'first') : before - (i + 1),
-      score: recipe.scale === 10 ? round(total / 10, 2) : recipe.scale === 1000 ? Math.round(total * 10) : round(total, 1),
+      score: recipe.scale === 10 ? round(seen / 10, 2) : recipe.scale === 1000 ? Math.round(seen * 10) : round(seen, 1),
     };
     if (recipe.stars) row.stars = round(recipe.stars.floor + (5 - recipe.stars.floor) * (total / top), 1);
     if (lifted.has(r.id)) row.flag = 'ad';
