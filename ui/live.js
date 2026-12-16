@@ -1,19 +1,18 @@
 // Progressive extras: relative update time and a one-time highlight of moved rows.
 (function () {
   var doc = document;
+  var checked = doc.querySelector('[data-live="checked"]');
   var changed = doc.querySelector('[data-live="changed"]');
-  if (changed) {
-    var then = Date.parse(changed.getAttribute('datetime'));
-    var hours = Math.floor((Date.now() - then) / 3600000);
+  if (checked && changed) {
+    var hours = Math.floor((Date.now() - Date.parse(checked.getAttribute('datetime'))) / 3600000);
     if (hours >= 0 && hours < 48) {
       var ago = doc.createElement('span');
       ago.className = 'wb-ago';
       ago.textContent = hours < 1 ? ' (방금 전)' : ' (' + hours + '시간 전)';
-      changed.parentNode.appendChild(ago);
+      checked.parentNode.appendChild(ago);
     }
-    var checked = doc.querySelector('.wb-state-sub time');
     var late = doc.querySelector('[data-live="late"]');
-    if (checked && late && Date.now() - Date.parse(checked.getAttribute('datetime')) > 40 * 3600000) {
+    if (late && hours > 40) {
       late.hidden = false;
       doc.querySelector('.wb-dot').classList.add('wb-dot--wait');
     }

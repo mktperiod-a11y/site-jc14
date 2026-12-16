@@ -311,8 +311,8 @@ function home() {
   const state = !board
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
-<span>최종 업데이트 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time> KST</span>
-<span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time></span>
+<span>최종 갱신 <time datetime="${board.checkedAt}" data-live="checked">${kst(board.checkedAt)}</time> KST</span>
+<span class="wb-state-sub">순위 변동 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
   const lead = board
     ? `${used.map((k) => LABELS[k]).join('·')}${byWay(LABELS[used.at(-1)])} 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
