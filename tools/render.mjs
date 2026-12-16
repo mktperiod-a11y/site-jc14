@@ -92,7 +92,7 @@ const unit = (text) => esc(text).replace(UNIT, (m) => `<span class="wb-nb">${m}<
 function moveMark(r) {
   if (r.move === null) return '';
   if (r.move === 'new') return '<span class="wb-mv wb-mv--new">NEW<span class="wb-sr"> 새로 진입</span></span>';
-  if (r.move === 'first') return '<span class="wb-mv wb-mv--flat">첫 집계</span>';
+  if (r.move === 'first') return '';
   if (r.move > 0) return `<span class="wb-mv wb-mv--up">▲${r.move}<span class="wb-sr">계단 상승</span></span>`;
   if (r.move < 0) return `<span class="wb-mv wb-mv--down">▼${-r.move}<span class="wb-sr">계단 하락</span></span>`;
   return '<span class="wb-mv wb-mv--flat">–<span class="wb-sr"> 변동 없음</span></span>';
@@ -115,6 +115,7 @@ function goLink(r) {
   const rel = r.site.link ? ' rel="sponsored nofollow noopener"' : ' rel="nofollow noopener"';
   return `<a class="wb-go" href="{{root}}${EXIT}/${r.id}.html"${rel}><span class="wb-sr">${esc(r.site.name)} </span>바로가기</a>`;
 }
+const withPerks = view.perks !== false;
 function perkLine(id) {
   const list = perksOf(id);
   if (!list.length) return '<p class="wb-perk wb-perk--none">확인된 가입 혜택 없음</p>';
@@ -145,15 +146,17 @@ function line(r) {
   const no = r.rank
     ? `<span class="wb-no${r.rank <= 3 ? ` wb-no--${r.rank}` : ''}"><b>${r.rank}</b>위</span>`
     : '<span class="wb-no wb-no--wait">집계 전</span>';
+  const bar = !shown || view.bars === false ? ''
+    : '<svg class="wb-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">'
+      + `<rect width="${Math.round(shown.bar)}" height="10" rx="5"/></svg>`;
   const pts = shown
-    ? `<span class="wb-val">${shown.text}</span><svg class="wb-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">`
-      + `<rect width="${Math.round(shown.bar)}" height="10" rx="5"/></svg>`
+    ? `<span class="wb-val">${shown.text}</span>${bar}`
     : '<span class="wb-val wb-val--wait">첫 계산 준비 중</span>';
   return `<li class="wb-row${r.rank === 1 ? ' wb-row--lead' : ''}" id="r-${r.id}" data-rank="${r.rank ?? 0}">
 <div class="wb-row-no">${no}${moveMark(r)}</div>
 <div class="wb-row-id">${brandMark(r)}<h3 class="wb-name">${esc(r.site.name)}${adBadge(r)}</h3></div>
 <div class="wb-row-pts">${pts}</div>
-<div class="wb-row-more">${facts(r)}${perkLine(r.id)}</div>
+<div class="wb-row-more">${facts(r)}${withPerks ? perkLine(r.id) : ''}</div>
 ${goLink(r)}
 </li>`;
 }
@@ -161,7 +164,7 @@ ${goLink(r)}
 // ---- notice box and the figures table ----
 function moveSummary() {
   if (!board) return '';
-  if (rows.every((r) => r.move === 'first')) return '첫 집계라 순위 변동은 다음 갱신부터 표시합니다.';
+  if (rows.every((r) => r.move === 'first')) return '';
   const fresh = rows.filter((r) => r.move === 'new');
   const moved = rows.filter((r) => typeof r.move === 'number' && r.move !== 0).sort((a, b) => Math.abs(b.move) - Math.abs(a.move));
   const all = [...fresh, ...moved];
@@ -230,10 +233,12 @@ const faq = [
     '여러 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
     '특정 업체를 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터, 자동 결제 조건, 공식 앱 등록 여부를 직접 확인하세요.'],
-  ['가입 혜택은 지금도 그대로인가요?',
-    '"확인 전" 표시가 붙은 혜택은 다시 확인하지 않은 정보입니다. 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. 가입 전에 공식 페이지를 확인하세요.'],
-  ['순위는 얼마나 자주 바뀌나요?', '매일 한 번 다시 계산합니다. 바뀌지 않은 날은 "변동 없음"으로 표시합니다.'],
+  ['순위는 얼마나 자주 바뀌나요?', '매일 한 번 다시 계산합니다.'],
 ];
+if (withPerks) {
+  faq.splice(-1, 0, ['가입 혜택은 지금도 그대로인가요?',
+    '"확인 전" 표시가 붙은 혜택은 다시 확인하지 않은 정보입니다. 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. 가입 전에 공식 페이지를 확인하세요.']);
+}
 
 // ---- page shell ----
 const assets = {};
@@ -312,7 +317,7 @@ ${footer}`;
 function home() {
   const title = `${BRAND} | 웹하드 순위 · 추천, ${monthLabel} 디시 언급 반영 TOP ${rows.length}`;
   const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산해 `
-    + '웹하드 추천 순서와 가입 혜택·이벤트를 한 화면에서 비교합니다. 펨코·클리앙 반영 여부도 사실대로 안내합니다.';
+    + `웹하드 추천 순서${withPerks ? '와 가입 혜택·이벤트' : ''}를 한 화면에서 비교합니다. 펨코·클리앙 반영 여부도 사실대로 안내합니다.`;
   const state = !board
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
@@ -341,6 +346,8 @@ function home() {
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
   const basis = used.map((k) => LABELS[k]).join(' · ');
   const day = board ? `${yy}년 ${mm}월 ${Number(cycle.slice(8))}일` : '';
+  const perkNote = withPerks
+    ? '<p class="wb-muted">혜택의 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. "확인 전" 혜택은 가입 전에 공식 페이지에서 확인하세요.</p>' : '';
   const figureSec = view.figures === false ? '' : `<section class="wb-sec" id="figures" aria-labelledby="wb-fig-h">
 <h2 id="wb-fig-h">웹하드 지표 한눈에 비교</h2>
 <p>순위에 쓰인 숫자를 그대로 옮긴 표입니다. 웹 규모는 전 세계 사이트 가운데 순번이라 숫자가 작을수록 이용이 많다는 뜻이고,
@@ -362,7 +369,7 @@ ${topLine()}
 <h2 id="wb-rank-h">웹하드 순위 TOP ${rows.length}${day ? ` <small>${day} 기준</small>` : ''}</h2>
 <ol class="wb-rows" data-rows>${rows.map(line).join('\n')}</ol>
 ${notes}
-<p class="wb-muted">혜택의 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. "확인 전" 혜택은 가입 전에 공식 페이지에서 확인하세요.</p>
+${perkNote}
 </section>
 ${figureSec}<section class="wb-sec" id="buzz" aria-labelledby="wb-buzz-h">
 <h2 id="wb-buzz-h">커뮤니티 반영 현황</h2>
