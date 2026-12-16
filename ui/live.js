@@ -1,36 +1,30 @@
-// Progressive extras: view chips, relative update time, one-time highlight of moved rows.
+// Progressive extras: bar key switch, relative update time, one-time highlight of moved rows.
 (function () {
   var doc = document;
-  var tools = doc.querySelector('[data-tools]');
+  var keys = doc.querySelector('[data-keys]');
   var list = doc.querySelector('[data-rows]');
-  var empty = doc.querySelector('[data-empty]');
-  if (tools && list) {
-    tools.hidden = false;
+  if (keys && list) {
+    keys.hidden = false;
     var items = Array.prototype.slice.call(list.children);
-    var tops = Array.prototype.slice.call(doc.querySelectorAll('.wb-top'));
-    var show = function (view) {
-      var shown = 0;
-      var keep = function (el) {
-        var ok = view === 'all' || view === 'buzz' || el.getAttribute('data-' + view) === '1';
-        el.hidden = !ok;
-        if (ok) shown += 1;
-      };
-      items.forEach(keep);
-      tops.forEach(keep);
-      var key = view === 'buzz' ? 'buzz' : 'rank';
+    var rankOf = function (el) { return Number(el.getAttribute('data-rank')); };
+    var pick = function (key) {
+      items.forEach(function (el) {
+        var bar = el.querySelector('[data-bar]');
+        var val = el.querySelector('[data-val]');
+        if (bar) bar.setAttribute('width', el.getAttribute('data-b-' + key));
+        if (val) val.textContent = el.getAttribute('data-t-' + key);
+      });
       items.slice().sort(function (a, b) {
-        var x = Number(a.getAttribute('data-' + key));
-        var y = Number(b.getAttribute('data-' + key));
-        return key === 'buzz' ? y - x || Number(a.getAttribute('data-rank')) - Number(b.getAttribute('data-rank')) : x - y;
+        var gap = key === 'total' ? 0 : Number(b.getAttribute('data-b-' + key)) - Number(a.getAttribute('data-b-' + key));
+        return gap || rankOf(a) - rankOf(b);
       }).forEach(function (el) { list.appendChild(el); });
-      empty.hidden = shown > 0;
-      Array.prototype.forEach.call(doc.querySelectorAll('.wb-chip'), function (chip) {
-        chip.setAttribute('aria-pressed', String(chip.getAttribute('data-view') === view));
+      Array.prototype.forEach.call(keys.querySelectorAll('[data-key]'), function (btn) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-key') === key));
       });
     };
-    doc.addEventListener('click', function (ev) {
-      var btn = ev.target.closest('[data-view]');
-      if (btn) show(btn.getAttribute('data-view'));
+    keys.addEventListener('click', function (ev) {
+      var btn = ev.target.closest('[data-key]');
+      if (btn) pick(btn.getAttribute('data-key'));
     });
   }
 
@@ -56,7 +50,7 @@
     try {
       if (!calm && localStorage.getItem(key) !== stamp) {
         Array.prototype.forEach.call(doc.querySelectorAll('.wb-mv--up, .wb-mv--down, .wb-mv--new'), function (el) {
-          var row = el.closest('.wb-row, .wb-top');
+          var row = el.closest('.wb-row');
           if (row) row.classList.add('wb-flash');
         });
       }

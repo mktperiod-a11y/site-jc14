@@ -56,25 +56,33 @@ const rows = board
 const anyLink = rows.some((r) => r.site.link);
 const anyAd = rows.some((r) => r.flag === 'ad');
 
-// Per-metric standing among the listed sites, used only for the plain-language strength tags.
-const standing = (key, better) => {
-  const list = rows.map((r) => [r.id, observed(r.id, key)?.value]).filter(([, v]) => v != null && (key !== 'buzz' || v > 0));
-  list.sort((a, b) => better(a[1], b[1]));
-  return new Map(list.map(([id], i) => [id, i + 1]));
-};
-const webPos = standing('web', (a, b) => a - b);
-const buzzPos = standing('buzz', (a, b) => b - a);
-const seekPos = standing('seek', (a, b) => b - a);
+// ---- figures behind the bar view: what each site shows for each key, taken from the stored observations ----
+const KEYS = [['total', '종합'], ['seek', '검색 관심'], ['buzz', '디시 언급'], ['web', '웹 규모'], ['app', '앱 다운로드']];
 const bracket = (v) => (v >= 10000 ? `${num(v / 10000)}만+` : `${num(v)}+`);
-function tags(id) {
-  const out = [];
-  if (webPos.get(id) <= 5) out.push(`웹 이용 규모 ${webPos.get(id)}위`);
-  const app = observed(id, 'app');
-  if (app && app.value >= 100000) out.push(`앱 다운로드 ${bracket(app.value)}`);
-  if (seekPos.get(id) <= 5) out.push(`검색 관심 ${seekPos.get(id)}위`);
-  if (buzzPos.get(id) <= 5) out.push(`디시 언급 ${buzzPos.get(id)}위`);
-  return out;
+const reach = (key) => {
+  const list = rows.map((r) => observed(r.id, key)?.value).filter((v) => v != null && v > 0);
+  return list.length ? [Math.min(...list), Math.max(...list)] : [1, 1];
+};
+const spans = { web: reach('web'), app: reach('app'), buzz: reach('buzz'), seek: reach('seek') };
+const topScore = Math.max(...rows.map((r) => r.score ?? 0), 1);
+const ln = (x) => Math.log(Math.max(x, 1));
+function figure(r, key) {
+  if (key === 'total') return r.score == null ? null : { bar: (100 * r.score) / topScore, text: `${num(r.score)}점` };
+  const e = observed(r.id, key);
+  if (!e) return null;
+  const [lo, hi] = spans[key];
+  if (key === 'web') {
+    const bar = hi === lo ? 100 : 12 + (88 * (ln(hi) - ln(e.value))) / (ln(hi) - ln(lo));
+    return { bar, text: `세계 ${num(e.value)}위` };
+  }
+  if (key === 'app') return { bar: (100 * ln(e.value)) / Math.max(ln(hi), 1), text: bracket(e.value) };
+  if (key === 'buzz') return { bar: (100 * e.value) / hi, text: `${num(e.value)}${e.capped ? '+' : ''}건` };
+  return { bar: (100 * e.value) / hi, text: num(Math.round(e.value * 10) / 10) };
 }
+const leader = (key) => {
+  const list = rows.map((r) => [r, observed(r.id, key)]).filter(([, e]) => e && e.value > 0).sort((a, b) => b[1].value - a[1].value);
+  return list[0] || null;
+};
 
 // ---- small view helpers ----
 const UNIT = /\d[\d,]*\s?(?:BP|MB|GB|[PB]|원|장|배|%|일)(?![A-Za-z])/g;
@@ -87,131 +95,92 @@ function moveMark(r) {
   if (r.move < 0) return `<span class="wb-mv wb-mv--down">▼${-r.move}<span class="wb-sr">계단 하락</span></span>`;
   return '<span class="wb-mv wb-mv--flat">–<span class="wb-sr"> 변동 없음</span></span>';
 }
-function spark(id, wide) {
-  const pts = trail.slice(-30).map((t) => t.rows[id]?.[0]).filter((v) => v != null);
-  if (pts.length < 2) return '<span class="wb-trend-none">추이 수집 중</span>';
-  const w = wide ? 132 : 84;
-  const h = 30;
-  const max = Math.max(...pts, 3);
-  const xy = pts.map((v, i) => [3 + (i * (w - 6)) / (pts.length - 1), 4 + ((v - 1) * (h - 8)) / Math.max(max - 1, 1)]);
-  const line = xy.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-  const [lx, ly] = xy[xy.length - 1];
-  const label = `최근 ${pts.length}회 순위 추이: ${pts[0]}위에서 ${pts[pts.length - 1]}위`;
-  return `<svg class="wb-trend" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">`
-    + `<polyline points="${line}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>`
-    + `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="2.6" fill="currentColor"/></svg>`;
-}
-const scoreText = (r) => (r.score == null ? '' : `${num(r.score)}점`);
-function stars(r) {
-  if (r.stars == null) return '';
-  const label = `종합점수 환산 별점 ${r.stars.toFixed(1)}점, 앱 평점과 다름`;
-  return `<span class="wb-star" role="img" aria-label="${label}">★ ${r.stars.toFixed(1)}</span>`;
-}
 // The web logo is the default mark. The app icon stands in only where no logo file exists.
-function brandMark(r, big) {
+function brandMark(r) {
   const s = r.site;
   if (has(`logo-${s.id}.webp`)) {
     const src = `{{root}}brand/logo-${s.id}.webp`;
     return `<span class="wb-logo-box"><img class="wb-logo" src="${src}" alt="${esc(s.name)} 로고" loading="lazy"></span>`;
   }
   if (has(`icon-${s.id}.webp`)) {
-    const px = big ? 48 : 40;
-    return `<img class="wb-icon" src="{{root}}brand/icon-${s.id}.webp" width="${px}" height="${px}" alt="" loading="lazy">`;
+    return `<span class="wb-logo-box"><img class="wb-icon" src="{{root}}brand/icon-${s.id}.webp" width="36" height="36" alt=""
+loading="lazy"></span>`;
   }
-  return `<span class="wb-icon wb-icon--text" aria-hidden="true">${esc(s.name[0])}</span>`;
+  return `<span class="wb-logo-box wb-logo-box--text" aria-hidden="true">${esc(s.name[0])}</span>`;
 }
-function goLink(r, primary) {
+function goLink(r) {
   const rel = r.site.link ? ' rel="sponsored nofollow noopener"' : ' rel="nofollow noopener"';
-  const cls = primary ? 'wb-btn wb-btn--fill' : 'wb-btn';
-  return `<a class="${cls}" href="{{root}}go/${r.id}/"${rel}>${esc(r.site.name)} 바로가기</a>`;
+  return `<a class="wb-go" href="{{root}}go/${r.id}/"${rel}><span class="wb-sr">${esc(r.site.name)} </span>바로가기</a>`;
 }
-function perkList(id) {
+function perkLine(id) {
   const list = perksOf(id);
-  if (!list.length) return '<p class="wb-perk wb-perk--none">확인된 가입 혜택 정보 없음</p>';
-  return `<ul class="wb-perks">${list.map((p) => {
-    const kind = p.kind === 'join' ? '가입' : '이벤트';
-    const check = p.status === 'verified' ? '' : '<span class="wb-check">확인 전</span>';
-    return `<li class="wb-perk"><span class="wb-kind wb-kind--${p.kind}">${kind}</span><span>${unit(p.text)}</span>${check}</li>`;
-  }).join('')}</ul>`;
+  if (!list.length) return '<p class="wb-perk wb-perk--none">확인된 가입 혜택 없음</p>';
+  const items = list.map((p) => `<span class="wb-perk-it">${unit(p.text)}</span>`).join('');
+  const check = list.some((p) => p.status !== 'verified') ? '<span class="wb-check">확인 전</span>' : '';
+  return `<p class="wb-perk"><span class="wb-perk-k">혜택</span>${items}${check}</p>`;
 }
 const adBadge = (r) => (r.flag === 'ad' ? '<span class="wb-ad">광고·제휴</span>' : '');
-function facts(r) {
-  const bits = tags(r.id).map((t) => `<li>${esc(t)}</li>`);
-  const buzz = observed(r.id, 'buzz');
-  if (buzz && !buzzPos.has(r.id)) bits.push('<li class="wb-tag-off">디시 언급 0건</li>');
-  return bits.length ? `<ul class="wb-tags">${bits.join('')}</ul>` : '';
-}
-const dataAttrs = (r) => {
-  const buzz = observed(r.id, 'buzz')?.value ?? -1;
-  const app = observed(r.id, 'app') ? 1 : 0;
-  return `data-rank="${r.rank ?? 0}" data-buzz="${buzz}" data-app="${app}" data-join="${perksOf(r.id, 'join').length ? 1 : 0}"`;
-};
 
-function podium(r, i) {
-  return `<li class="wb-top wb-top--${i + 1}" id="top-${r.rank}" ${dataAttrs(r)}>
-<div class="wb-top-head"><span class="wb-no"><b>${r.rank}</b>위</span>${moveMark(r)}${adBadge(r)}</div>
-<div class="wb-top-id">${brandMark(r, true)}<h3 class="wb-name">${esc(r.site.name)}</h3></div>
-<div class="wb-top-score"><span class="wb-score">${scoreText(r)}</span>${stars(r)}${spark(r.id, true)}</div>
-${facts(r)}
-${perkList(r.id)}
-${goLink(r, i === 0)}
-</li>`;
-}
 function line(r) {
-  const no = r.rank ? `<span class="wb-no"><b>${r.rank}</b>위</span>` : '<span class="wb-no wb-no--wait">집계 전</span>';
-  return `<li class="wb-row" ${dataAttrs(r)}>
-<div class="wb-row-rank">${no}${moveMark(r)}</div>
-<div class="wb-row-id">${brandMark(r, false)}<div><h3 class="wb-name">${esc(r.site.name)}${adBadge(r)}</h3>
-<p class="wb-row-score"><span class="wb-score">${scoreText(r)}</span>${stars(r)}</p></div></div>
-<div class="wb-row-trend">${r.rank ? spark(r.id, false) : ''}</div>
-<div class="wb-row-info">${facts(r)}${perkList(r.id)}</div>
-<div class="wb-row-go">${goLink(r, false)}</div>
+  const shown = figure(r, 'total');
+  const data = KEYS.map(([k]) => {
+    const g = figure(r, k);
+    return `data-b-${k}="${g ? Math.max(1, Math.round(g.bar)) : 0}" data-t-${k}="${g ? esc(g.text) : '자료 없음'}"`;
+  }).join(' ');
+  const no = r.rank
+    ? `<span class="wb-no${r.rank <= 3 ? ` wb-no--${r.rank}` : ''}"><b>${r.rank}</b>위</span>`
+    : '<span class="wb-no wb-no--wait">집계 전</span>';
+  const bar = shown
+    ? `<svg class="wb-bar" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">`
+      + `<rect data-bar width="${Math.round(shown.bar)}" height="10"/></svg><span class="wb-val" data-val>${shown.text}</span>`
+    : '<span class="wb-val wb-val--wait">첫 계산 준비 중</span>';
+  return `<li class="wb-row${r.rank === 1 ? ' wb-row--lead' : ''}" id="r-${r.id}" data-rank="${r.rank ?? 0}" ${data}>
+<div class="wb-row-no">${no}${moveMark(r)}</div>
+<div class="wb-row-id">${brandMark(r)}<h3 class="wb-name">${esc(r.site.name)}${adBadge(r)}</h3></div>
+<div class="wb-row-bar">${bar}</div>
+${perkLine(r.id)}
+${goLink(r)}
 </li>`;
 }
 
-// ---- panels ----
-function movers() {
-  if (!board) return '<p class="wb-muted">첫 순위 계산을 준비하고 있습니다.</p>';
-  const moved = rows.filter((r) => typeof r.move === 'number' && r.move !== 0).sort((a, b) => b.move - a.move);
+// ---- summary strip and status cells ----
+function moveSummary() {
+  if (!board) return '집계 전';
+  if (rows.every((r) => r.move === 'first')) return '첫 집계 <small>다음 갱신부터 표시</small>';
   const fresh = rows.filter((r) => r.move === 'new');
-  if (rows.every((r) => r.move === 'first')) {
-    return '<p class="wb-muted">첫 집계라 비교할 직전 순위가 없습니다. 다음 갱신부터 오르내림을 표시합니다.</p>';
-  }
-  if (!moved.length && !fresh.length) return '<p class="wb-muted">확인함 · 오늘은 순위 변동이 없습니다.</p>';
-  const item = (r) => `<li><span class="wb-mini-name">${esc(r.site.name)}</span>`
-    + `<span class="wb-mini-to">${r.prev ? `${r.prev}위 → ` : ''}${r.rank}위</span>${moveMark(r)}</li>`;
-  return `<ul class="wb-mini">${[...fresh, ...moved].slice(0, 6).map(item).join('')}</ul>`;
+  const moved = rows.filter((r) => typeof r.move === 'number' && r.move !== 0).sort((a, b) => Math.abs(b.move) - Math.abs(a.move));
+  const all = [...fresh, ...moved];
+  if (!all.length) return '변동 없음 <small>오늘 확인함</small>';
+  const more = all.length > 1 ? ` <small>외 ${all.length - 1}곳</small>` : '';
+  return `${esc(all[0].site.name)} ${moveMark(all[0])}${more}`;
 }
-function buzzPanel() {
-  const list = rows.map((r) => ({ r, e: observed(r.id, 'buzz') })).filter((x) => x.e).sort((a, b) => b.e.value - a.e.value);
-  if (!list.length) return '<p class="wb-muted">커뮤니티 언급 수집을 준비하고 있습니다.</p>';
-  const top = Math.max(list[0].e.value, 1);
-  const bars = list.slice(0, 8).map(({ r, e }) => {
-    const w = Math.max(2, Math.round((e.value / top) * 100));
-    const more = e.capped ? '+' : '';
-    return `<li><span class="wb-bar-name">${esc(r.site.name)}</span>`
-      + `<svg class="wb-bar" viewBox="0 0 100 8" preserveAspectRatio="none" aria-hidden="true"><rect width="${w}" height="8" rx="2"/></svg>`
-      + `<span class="wb-bar-val">${num(e.value)}${more}건</span></li>`;
-  }).join('');
-  const zero = list.filter((x) => x.e.value === 0).length;
-  const rest = zero ? `<p class="wb-muted">언급 0건: ${zero}곳</p>` : '';
-  return `<ul class="wb-bars">${bars}</ul>${rest}`;
+function summary() {
+  const cell = (k, v, cls = '') => `<div class="wb-sum-c${cls}"><dt>${k}</dt><dd>${v}</dd></div>`;
+  const top = rows.filter((r) => r.rank && r.rank <= 3);
+  const tops = top.length
+    ? `<ol class="wb-sum-top">${top.map((r) => `<li><a href="#r-${r.id}"><b>${r.rank}</b>${esc(r.site.name)}</a></li>`).join('')}</ol>`
+    : '첫 순위 계산 준비 중';
+  const seek = leader('seek');
+  const buzz = leader('buzz');
+  const buzzText = buzz ? `${esc(buzz[0].site.name)} <small>${num(buzz[1].value)}${buzz[1].capped ? '+' : ''}건</small>` : '수집 중';
+  return `<dl class="wb-sum">${cell('종합 TOP 3', tops, ' wb-sum-c--wide')}${cell('오늘 변동', moveSummary())}
+${cell('검색 관심 1위', seek ? esc(seek[0].site.name) : '수집 중')}${cell('디시 언급 1위', buzzText)}</dl>`;
 }
 const surveyed = (survey.rows || []).length > 0 && survey.surveyedOn;
 const surveyNote = surveyed
   ? `펨코·클리앙 언급은 운영자가 직접 조사한 값입니다(조사일 ${esc(survey.surveyedOn)}).`
   : '펨코·클리앙은 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.';
-
-function perkTable() {
-  const body = rows.filter((r) => perksOf(r.id).length).map((r) => {
-    const join = perksOf(r.id, 'join').map((p) => unit(p.text)).join('<br>') || '–';
-    const event = perksOf(r.id, 'event').map((p) => unit(p.text)).join('<br>') || '–';
-    const rank = r.rank ? `${r.rank}위` : '–';
-    return `<tr><th scope="row">${esc(r.site.name)}</th><td>${rank}</td><td>${join}</td><td>${event}</td></tr>`;
-  }).join('');
-  return `<div class="wb-scroll" tabindex="0" role="region" aria-label="웹하드 가입 혜택 표"><table class="wb-table">
-<thead><tr><th scope="col">웹하드</th><th scope="col">순위</th><th scope="col">가입 혜택</th><th scope="col">이벤트</th></tr></thead>
-<tbody>${body}</tbody></table></div>`;
+function sources() {
+  const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
+  const sum = seen.reduce((n, [, e]) => n + e.value, 0);
+  const names = seen.filter(([, e]) => e.value > 0).slice(0, 3).map(([r]) => esc(r.site.name)).join(' · ');
+  const dc = seen.length
+    ? `최근 90일 동안 확인된 언급 ${num(sum)}건${names ? `. 많이 언급된 곳: ${names}` : ''}`
+    : '언급 수집을 준비하고 있습니다.';
+  const wait = surveyed ? `운영자가 직접 조사한 값을 반영합니다(조사일 ${esc(survey.surveyedOn)}).` : '직접 조사가 끝나면 조사일과 함께 반영합니다.';
+  const cell = (name, on, text) => `<li><h3>${name} 웹하드 순위</h3>`
+    + `<span class="wb-flag${on ? ' wb-flag--on' : ''}">${on ? '반영 중' : '반영 전'}</span><p>${text}</p></li>`;
+  return `<ul class="wb-src">${cell('디시', seen.length > 0, dc)}${cell('펨코', surveyed, wait)}${cell('클리앙', surveyed, wait)}</ul>`;
 }
 
 const faq = [
@@ -220,7 +189,8 @@ const faq = [
   ['디시 웹하드 순위와 같은 건가요?',
     '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시에서 각 웹하드가 얼마나 언급되는지를 여러 지표 중 하나로 반영한 것입니다.'],
   ['펨코·클리앙 웹하드 순위도 반영되나요?', surveyNote],
-  ['별점은 앱 평점인가요?', '아닙니다. 이 페이지의 종합점수를 5점 만점으로 바꾼 값이며, 앱 마켓의 이용자 평점과 다릅니다.'],
+  ['막대 길이는 무엇을 뜻하나요?',
+    '가장 높은 곳을 가득 찬 막대로 두고 나머지를 그에 견준 길이입니다. 기준 버튼을 누르면 검색 관심, 디시 언급, 웹 규모, 앱 다운로드 순으로 바꿔 볼 수 있습니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
     '특정 업체를 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터, 자동 결제 조건, 공식 앱 등록 여부를 직접 확인하세요.'],
   ['가입 혜택은 지금도 그대로인가요?',
@@ -282,11 +252,12 @@ ${script ? `<script src="${root}${assets.live}" defer></script>` : ''}
 const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
   .replace('<svg ', '<svg class="wb-mark" aria-hidden="true" ');
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
-<header class="wb-head"><div class="wb-wrap wb-head-in">
+<header class="wb-rail">
 <a class="wb-brand" href="{{root}}">${mark}<span>${BRAND}</span></a>
-<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">순위</a><a href="{{root}}#buzz">커뮤니티</a><a href="{{root}}#perks">가입 혜택</a>
-<a href="{{root}}#basis">기준</a><a href="{{root}}#faq">FAQ</a></nav>
-</div></header>`;
+<nav class="wb-nav" aria-label="섹션"><a href="{{root}}#rank">순위판</a><a href="{{root}}#buzz">커뮤니티</a>
+<a href="{{root}}#basis">기준</a><a href="{{root}}#faq">FAQ</a><a href="{{root}}terms/">약관</a></nav>
+<p class="wb-rail-note">매일 오전 다시 계산</p>
+</header>`;
 const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p><b>서비스 안내</b> ${BRAND}는 공개된 자료로 웹하드 순위를 정리해 보여 주는 정보 페이지입니다.
 회원 가입·결제·파일 제공을 하지 않으며, 각 업체와 제휴·보증 관계를 뜻하지 않습니다.</p>
@@ -296,11 +267,13 @@ const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 구글 트렌드, 디시인사이드 공개 검색 결과.</p>
 <p class="wb-foot-links"><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
 </div></footer>`;
+const frame = (main) => `<div class="wb-app">${header}
+<div class="wb-pane">
+${main}
+${footer}
+</div></div>`;
 
 function home() {
-  const top = rows.filter((r) => r.rank && r.rank <= 3);
-  const rest = rows.filter((r) => !r.rank || r.rank > 3);
-  const first = rows[0];
   const title = `웹하드 순위 ${monthLabel} | 디시 언급 반영 TOP ${rows.length} 비교 추천 - ${BRAND}`;
   const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산해 `
     + '웹하드 추천 순서와 가입 혜택·이벤트를 한 화면에서 비교합니다. 펨코·클리앙 반영 여부도 사실대로 안내합니다.';
@@ -308,17 +281,19 @@ function home() {
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
 <span>마지막 갱신 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time> KST</span>
-<span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time> · 매일 오전 갱신</span>
+<span class="wb-state-sub">확인 <time datetime="${board.checkedAt}">${kst(board.checkedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
-  const lead = board && first
+  const lead = board
     ? `웹 이용 규모·검색 관심도·앱 다운로드·디시 언급량·최근 상승세로 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
     : `후보 ${rows.length}곳의 첫 순위를 계산하고 있습니다. 계산이 끝나면 이 자리에 순위가 표시됩니다.`;
   const notes = [
     anyAd ? '<p class="wb-note">"광고·제휴" 표시가 있는 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>' : '',
     anyLink ? '<p class="wb-note">일부 바로가기는 제휴 링크이며, 가입이 이뤄지면 운영자가 수수료를 받을 수 있습니다.</p>' : '',
   ].join('');
-  const quickItem = (r) => `<li><a href="#top-${r.rank}"><b>${r.rank}위</b><span>${esc(r.site.name)}</span></a></li>`;
-  const quick = top.length ? `<ol class="wb-quick" aria-label="상위 3곳">${top.map(quickItem).join('')}</ol>` : '';
+  const keyBtn = ([k, label], i) => `<button type="button" class="wb-key" data-key="${k}" aria-pressed="${i === 0}">${label}</button>`;
+  const keys = board ? `<div class="wb-keys" data-keys hidden>
+<span class="wb-keys-label" id="wb-keys-label">막대 기준</span>
+<div class="wb-keys-set" role="group" aria-labelledby="wb-keys-label">${KEYS.map(keyBtn).join('')}</div></div>` : '';
   const ld = [
     { '@context': 'https://schema.org', '@type': 'WebSite', name: BRAND, url: abs(), inLanguage: 'ko' },
     board ? {
@@ -332,66 +307,40 @@ function home() {
     board ? { '@context': 'https://schema.org', '@type': 'WebPage', name: title, dateModified: board.changedAt, inLanguage: 'ko' } : null,
   ].filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
-  const body = `${header}
-<main class="wb-wrap">
-<section class="wb-hero" aria-labelledby="wb-h1">
+  const basis = [
+    ['웹 이용 규모', '사이트를 찾는 사람이 얼마나 많은지'], ['검색 관심도', '구글에서 업체 이름을 찾는 양'],
+    ['앱 다운로드', '구글 플레이 다운로드 규모'], ['커뮤니티 언급', '디시인사이드에서 언급된 양'],
+    ['최근 상승세', '최근 몇 주 사이 얼마나 올랐는지'],
+  ].map(([k, v], i) => `<li><span class="wb-basis-n">0${i + 1}</span><b>${k}</b><span>${v}</span></li>`).join('');
+  const main = `<main class="wb-wrap">
+<section class="wb-lead" aria-labelledby="wb-h1">
 <h1 id="wb-h1">${monthLabel} 웹하드 순위</h1>
 <p class="wb-state" role="status">${state}</p>
-<p class="wb-lead">${lead}</p>
-${quick}
+<p class="wb-intro">${lead}</p>
 </section>
-<div class="wb-grid">
-<section class="wb-main" id="rank" aria-label="웹하드 순위표">
-${top.length ? `<ol class="wb-tops">${top.map(podium).join('\n')}</ol>` : ''}
-<div class="wb-tools" data-tools hidden>
-<span class="wb-tools-label" id="wb-tools-label">보기</span>
-<div class="wb-chips" role="group" aria-labelledby="wb-tools-label">
-<button type="button" class="wb-chip" data-view="all" aria-pressed="true">전체</button>
-<button type="button" class="wb-chip" data-view="join" aria-pressed="false">가입 혜택 있음</button>
-<button type="button" class="wb-chip" data-view="app" aria-pressed="false">앱 있음</button>
-<button type="button" class="wb-chip" data-view="buzz" aria-pressed="false">디시 언급순</button>
-</div></div>
-<ol class="wb-rows" data-rows>${rest.map(line).join('\n')}</ol>
-<p class="wb-empty" data-empty hidden>조건에 맞는 웹하드가 없습니다. <button type="button" class="wb-link" data-view="all">전체 보기</button></p>
+${summary()}
+<section class="wb-sec" id="rank" aria-labelledby="wb-rank-h">
+<div class="wb-sec-head"><h2 id="wb-rank-h">웹하드 순위판 <small>${rows.length}곳</small></h2>${keys}</div>
+<ol class="wb-rows" data-rows>${rows.map(line).join('\n')}</ol>
 ${notes}
+<p class="wb-muted">막대는 가장 높은 곳에 견준 길이입니다. 혜택의 포인트 단위는 업체마다 달라 서로 비교하지 않았고, "확인 전" 혜택은
+가입 전에 공식 페이지에서 확인하세요.</p>
 </section>
-<aside class="wb-side" aria-label="오늘의 변동과 커뮤니티">
-<section class="wb-card" id="moves"><h2>오늘 움직임</h2>${movers()}</section>
-<section class="wb-card" id="buzz"><h2>디시 언급량 <small>최근 90일</small></h2>${buzzPanel()}
-<p class="wb-muted">${surveyNote}</p></section>
-</aside>
-</div>
-<section class="wb-sec" id="perks" aria-labelledby="wb-perks-h">
-<h2 id="wb-perks-h">웹하드 가입 혜택·이벤트 한눈에</h2>
-<p class="wb-muted">포인트 단위는 업체마다 달라 서로 비교하거나 합산하지 않았습니다. "확인 전" 혜택은 가입 전에 공식 페이지에서 확인하세요.</p>
-${perkTable()}
-</section>
-<section class="wb-sec" id="community" aria-labelledby="wb-comm-h">
-<h2 id="wb-comm-h">디시·펨코·클리앙에서 웹하드 순위를 찾는다면</h2>
-<div class="wb-cols">
-<div><h3>디시 웹하드 순위</h3><p>디시인사이드에서 각 웹하드가 언급된 양을 매일 확인해 순위에 반영합니다.</p></div>
-<div><h3>펨코 웹하드 순위</h3><p>${surveyed ? '운영자가 직접 조사한 언급량을 반영합니다.' : '아직 반영 전입니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'}</p></div>
-<div><h3>클리앙 웹하드 순위</h3><p>${surveyed ? '운영자가 직접 조사한 언급량을 반영합니다.' : '아직 반영 전입니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'}</p></div>
-</div>
+<section class="wb-sec" id="buzz" aria-labelledby="wb-buzz-h">
+<div class="wb-sec-head"><h2 id="wb-buzz-h">디시·펨코·클리앙 반영 현황</h2></div>
+${sources()}
 </section>
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
-<h2 id="wb-basis-h">순위 기준</h2>
-<ul class="wb-basis">
-<li><b>웹 이용 규모</b><span>사이트를 찾는 사람이 얼마나 많은지</span></li>
-<li><b>최근 상승세</b><span>최근 몇 주 사이 얼마나 올랐는지</span></li>
-<li><b>앱 다운로드</b><span>구글 플레이 다운로드 규모</span></li>
-<li><b>검색 관심도</b><span>구글에서 업체 이름을 찾는 양</span></li>
-<li><b>커뮤니티 언급</b><span>디시인사이드에서 언급된 양</span></li>
-</ul>
+<div class="wb-sec-head"><h2 id="wb-basis-h">순위 기준</h2></div>
+<ol class="wb-basis">${basis}</ol>
 <p class="wb-muted">다섯 가지를 합친 종합점수 순서이며, 후보 ${rows.length}곳을 매일 다시 줄 세웁니다.</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
-<h2 id="wb-faq-h">자주 묻는 질문</h2>
-<dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
+<div class="wb-sec-head"><h2 id="wb-faq-h">자주 묻는 질문</h2></div>
+<div class="wb-faq">${faq.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div>
 </section>
-</main>
-${footer}`;
-  return shell({ root: './', title, description, body, head: `${feed}\n${ld}` });
+</main>`;
+  return shell({ root: './', title, description, body: frame(main), head: `${feed}\n${ld}` });
 }
 
 function hop(site) {
@@ -416,8 +365,7 @@ function hop(site) {
 
 function terms() {
   const sec = (title, lines) => `<section><h2>${title}</h2>${lines.map((l) => `<p>${l}</p>`).join('')}</section>`;
-  const body = `${header}
-<main class="wb-wrap wb-doc">
+  const body = frame(`<main class="wb-wrap wb-doc">
 <h1>이용약관</h1>
 ${sec('1. 서비스의 성격', [
     `${BRAND}(이하 "사이트")는 공개된 자료를 바탕으로 웹하드 순위와 가입 혜택 정보를 정리해 보여 주는 정보 제공 페이지입니다.`,
@@ -445,8 +393,7 @@ ${sec('6. 책임의 한계', [
   ])}
 ${sec('7. 약관의 변경', ['이 약관은 운영 방향에 따라 바뀔 수 있으며, 바뀐 내용은 이 페이지에 싣습니다.'])}
 <p><a class="wb-link" href="../">순위로 돌아가기</a></p>
-</main>
-${footer}`;
+</main>`);
   return shell({
     root: '../', path: 'terms/', body, script: false,
     title: `이용약관 | 저작권·무단 복제 금지·면책 안내 - ${BRAND}`,
