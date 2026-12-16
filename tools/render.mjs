@@ -297,9 +297,11 @@ const midLink = view.figures === false ? '<a href="{{root}}#buzz">커뮤니티</
 const menu = `<a href="{{root}}#rank">웹하드 순위</a>${midLink}
 <a href="{{root}}#basis">선택 기준</a><a href="{{root}}#faq">자주 묻는 질문</a>`;
 // On wide screens the home page shows the menu as a left panel and hides the copy in the top bar.
-const sidePanel = `<aside class="wb-side"><nav aria-label="섹션 바로가기">${menu}</nav></aside>`;
+const word = `<a class="wb-brand" href="{{root}}">${BRAND}</a>`;
+const sidePanel = `<aside class="wb-side">${word}<nav aria-label="섹션 바로가기">${menu}</nav></aside>`;
 const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
 <header class="wb-top"><div class="wb-top-in">
+${word}
 <nav class="wb-nav" aria-label="섹션">${menu}</nav>
 </div></header>
 `;

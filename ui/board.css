@@ -167,7 +167,14 @@ small {
   border-radius: 10px;
   background: #fff;
 }
-.wb-side a {
+.wb-side .wb-brand {
+  min-height: 44px;
+  margin-bottom: 6px;
+  padding: 0 12px 6px;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+}
+.wb-side nav a {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -179,8 +186,8 @@ small {
   font-weight: 600;
   text-decoration: none;
 }
-.wb-side a:hover,
-.wb-side a:focus-visible {
+.wb-side nav a:hover,
+.wb-side nav a:focus-visible {
   border-left-color: var(--key);
   background: var(--key-soft);
   color: var(--key);
