@@ -121,6 +121,24 @@ for (const width of WIDTHS) {
   await ctx.close();
 }
 
+// The terms page: no sideways scroll, footer link reachable.
+for (const width of [320, 1440]) {
+  const { ctx, page } = await open(width);
+  await page.goto(`${base}terms/`, { waitUntil: 'load' });
+  const wide = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
+  if (wide) flag(`terms w${width}`, 'horizontal scroll');
+  if (!(await page.locator('h1').innerText()).includes('이용약관')) flag(`terms w${width}`, 'heading missing');
+  if (shots) await page.screenshot({ path: join(shots, `terms-${width}.png`), fullPage: true });
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open(390);
+  await page.goto(base, { waitUntil: 'load' });
+  await page.locator('.wb-foot-links a').click();
+  if (!page.url().endsWith('/terms/')) flag('footer', 'terms link does not open the terms page');
+  await ctx.close();
+}
+
 // Without scripts the ranking, perks, links and basis still read as plain HTML.
 {
   const { ctx, page } = await open(390, { javaScriptEnabled: false });

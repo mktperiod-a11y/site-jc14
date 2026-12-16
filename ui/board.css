@@ -803,6 +803,43 @@ img {
   margin-top: 6px;
 }
 
+/* Footer extras and document page */
+.wb-foot b {
+  color: var(--ink);
+  margin-right: 4px;
+}
+.wb-foot-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+.wb-foot-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.wb-doc {
+  max-width: 760px;
+  padding-top: 28px;
+  display: grid;
+  gap: 22px;
+}
+.wb-doc h1 {
+  font-size: 28px;
+}
+.wb-doc h2 {
+  font-size: 18px;
+  margin-bottom: 6px;
+}
+.wb-doc p {
+  color: var(--sub);
+}
+.wb-doc p + p {
+  margin-top: 6px;
+}
 /* Standalone pages */
 .wb-hop {
   max-width: 560px;

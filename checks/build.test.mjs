@@ -130,6 +130,10 @@ test('the built site passes the audit and shows labels, notices and perks truthf
   const ico = readFileSync(join(home, 'out/favicon.ico'));
   assert.equal(ico.readUInt16LE(4), 3);
   assert.ok(!existsSync(join(home, 'out/sitemap.xml')), 'no sitemap on a shared host');
+  const robots = read(home, 'out/robots.txt');
+  assert.match(robots, /User-agent: GPTBot[\s\S]*Disallow: \/\n\nUser-agent: \*\nAllow: \//);
+  assert.ok(read(home, 'out/terms/index.html').includes('무단 복제 금지'));
+  assert.ok(html.includes('href="./terms/"') && html.includes('무단 복제 금지'));
 });
 
 test('a deploy build refuses the placeholder and writes https addresses for an own domain', () => {

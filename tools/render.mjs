@@ -198,7 +198,7 @@ function buzzPanel() {
 const surveyed = (survey.rows || []).length > 0 && survey.surveyedOn;
 const surveyNote = surveyed
   ? `펨코·클리앙 언급은 운영자가 직접 조사한 값입니다(조사일 ${esc(survey.surveyedOn)}).`
-  : '펨코·클리앙은 자동 수집이 허용되지 않아 아직 순위에 넣지 않았습니다. 직접 조사한 값이 준비되면 조사일과 함께 반영합니다.';
+  : '펨코·클리앙은 아직 순위에 넣지 않았습니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.';
 
 function perkTable() {
   const body = rows.filter((r) => perksOf(r.id).length).map((r) => {
@@ -214,22 +214,16 @@ function perkTable() {
 
 const faq = [
   ['웹하드 어디가 좋냐고 물으면 무엇을 봐야 하나요?',
-    '이용자가 많은 곳인지(웹 이용 규모), 앱이 꾸준히 쓰이는지(앱 다운로드), 요즘 커뮤니티에서 실제로 언급되는지(디시 언급)를 함께 보면 됩니다. '
-    + '이 페이지는 세 가지와 최근 상승세를 합쳐 매일 순위를 다시 계산합니다.'],
+    '이용자가 많은지, 앱이 꾸준히 쓰이는지, 요즘 커뮤니티에서 실제로 언급되는지를 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
   ['디시 웹하드 순위와 같은 건가요?',
-    '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시 통합검색에서 업체명이 정확히 들어간 최근 90일 게시글 수를 세어 지표 중 하나로 넣은 것입니다. '
-    + '글의 내용이 칭찬인지 불만인지는 구분하지 않습니다.'],
+    '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시에서 각 웹하드가 얼마나 언급되는지를 여러 지표 중 하나로 반영한 것입니다.'],
   ['펨코·클리앙 웹하드 순위도 반영되나요?', surveyNote],
-  ['별점은 앱 평점인가요?',
-    '아닙니다. 별점은 이 페이지의 종합점수를 5점 만점으로 바꿔 표시한 값이며, 구글 플레이나 앱스토어의 이용자 평점과 다릅니다.'],
+  ['별점은 앱 평점인가요?', '아닙니다. 이 페이지의 종합점수를 5점 만점으로 바꾼 값이며, 앱 마켓의 이용자 평점과 다릅니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
-    '특정 업체가 안전하다고 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터가 공개돼 있는지, 결제 전 자동 연장 조건이 안내되는지, '
-    + '공식 앱이 구글 플레이나 앱스토어에 등록돼 있는지를 직접 확인하세요.'],
+    '특정 업체를 보증하지 않습니다. 가입 전에 사업자 정보와 고객센터, 자동 결제 조건, 공식 앱 등록 여부를 직접 확인하세요.'],
   ['가입 혜택은 지금도 그대로인가요?',
-    '"확인 전" 표시가 붙은 혜택은 공식 페이지에서 다시 확인하지 않은 정보입니다. 포인트 단위(P, B 등)는 업체마다 가치가 달라 서로 비교하거나 금액으로 바꾸지 않았습니다. '
-    + '가입 전에 공식 페이지에서 조건을 확인하세요.'],
-  ['순위는 얼마나 자주 바뀌나요?',
-    '매일 한 번 지표를 다시 수집해 계산합니다. 수집에 실패한 값은 직전 값을 유지하고, 순위가 바뀌지 않은 날은 "변동 없음"으로 표시합니다.'],
+    '"확인 전" 표시가 붙은 혜택은 다시 확인하지 않은 정보입니다. 포인트 단위는 업체마다 달라 서로 비교하지 않았습니다. 가입 전에 공식 페이지를 확인하세요.'],
+  ['순위는 얼마나 자주 바뀌나요?', '매일 한 번 다시 계산합니다. 바뀌지 않은 날은 "변동 없음"으로 표시합니다.'],
 ];
 
 // ---- page shell ----
@@ -292,8 +286,13 @@ const header = `<a class="wb-skip" href="#rank">순위로 건너뛰기</a>
 <a href="{{root}}#basis">기준</a><a href="{{root}}#faq">FAQ</a></nav>
 </div></header>`;
 const footer = `<footer class="wb-foot"><div class="wb-wrap">
-<p>${BRAND}는 공개 지표로 웹하드 순위를 계산해 보여 주는 정보 페이지입니다. 각 업체와 제휴·보증 관계를 뜻하지 않으며, 로고와 상표는 각 권리자의 것입니다.</p>
-<p>웹 이용 규모 출처: Tranco 목록(tranco-list.eu). 앱 다운로드 구간: 구글 플레이 한국 스토어 공개 표기. 커뮤니티 언급: 디시인사이드 통합검색 공개 결과.</p>
+<p><b>서비스 안내</b> ${BRAND}는 공개된 자료로 웹하드 순위를 정리해 보여 주는 정보 페이지입니다.
+회원 가입·결제·파일 제공을 하지 않으며, 각 업체와 제휴·보증 관계를 뜻하지 않습니다.</p>
+<p><b>면책</b> 순위와 혜택은 참고 자료이며 실제 내용은 업체 사정에 따라 달라질 수 있습니다. 가입·결제 전에 공식 페이지를 확인하세요.</p>
+<p><b>무단 복제 금지</b> 이 사이트의 순위·표·글·디자인을 허락 없이 복제, 전재, 수집하거나 AI 학습에 이용하는 것을 금지합니다.
+업체 로고와 상표는 각 권리자의 것입니다.</p>
+<p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 디시인사이드 공개 검색 결과.</p>
+<p class="wb-foot-links"><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
 </div></footer>`;
 
 function home() {
@@ -368,21 +367,20 @@ ${perkTable()}
 <section class="wb-sec" id="community" aria-labelledby="wb-comm-h">
 <h2 id="wb-comm-h">디시·펨코·클리앙에서 웹하드 순위를 찾는다면</h2>
 <div class="wb-cols">
-<div><h3>디시 웹하드 순위</h3><p>디시인사이드 통합검색에서 업체명이 정확히 들어간 최근 90일 게시글 수를 매일 세어 순위 지표로 씁니다. 언급 수는 위 "디시 언급량"에 그대로 공개합니다.</p></div>
-<div><h3>펨코 웹하드 순위</h3><p>에펨코리아는 자동 수집을 막고 있어 순위에 넣지 않았습니다. 운영자가 직접 조사한 값이 준비되면 조사일과 방법을 밝히고 반영합니다.</p></div>
-<div><h3>클리앙 웹하드 순위</h3><p>클리앙은 검색 결과 수집을 허용하지 않아 순위에 넣지 않았습니다. 반영하지 않은 커뮤니티를 반영한 것처럼 적지 않습니다.</p></div>
+<div><h3>디시 웹하드 순위</h3><p>디시인사이드에서 각 웹하드가 언급된 양을 매일 확인해 순위에 반영합니다.</p></div>
+<div><h3>펨코 웹하드 순위</h3><p>${surveyed ? '운영자가 직접 조사한 언급량을 반영합니다.' : '아직 반영 전입니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'}</p></div>
+<div><h3>클리앙 웹하드 순위</h3><p>${surveyed ? '운영자가 직접 조사한 언급량을 반영합니다.' : '아직 반영 전입니다. 직접 조사가 끝나면 조사일과 함께 반영합니다.'}</p></div>
 </div>
 </section>
 <section class="wb-sec" id="basis" aria-labelledby="wb-basis-h">
 <h2 id="wb-basis-h">순위 기준</h2>
 <ul class="wb-basis">
-<li><b>웹 이용 규모</b><span>공개 웹 순위 목록에서 각 업체 도메인이 차지한 위치.</span></li>
-<li><b>최근 상승세</b><span>몇 주 전과 비교해 웹 순위가 오른 정도.</span></li>
-<li><b>앱 다운로드</b><span>구글 플레이 한국 스토어의 다운로드 구간. 앱이 없으면 이 항목은 0점입니다.</span></li>
-<li><b>커뮤니티 언급</b><span>디시인사이드 최근 90일 게시글 중 업체명이 정확히 들어간 글 수.</span></li>
+<li><b>웹 이용 규모</b><span>사이트를 찾는 사람이 얼마나 많은지</span></li>
+<li><b>최근 상승세</b><span>최근 몇 주 사이 얼마나 올랐는지</span></li>
+<li><b>앱 다운로드</b><span>구글 플레이 다운로드 규모</span></li>
+<li><b>커뮤니티 언급</b><span>디시인사이드에서 언급된 양</span></li>
 </ul>
-<p class="wb-muted">네 지표를 합친 종합점수가 높은 순서입니다. 후보 ${rows.length}곳 전체를 매번 다시 줄 세우며, 수집에 실패한 값은 직전 값을 씁니다.
-이용자 후기 점수·요금·다운로드 속도는 수집하지 않아 순위에 쓰지 않습니다.</p>
+<p class="wb-muted">네 가지를 합친 종합점수 순서이며, 후보 ${rows.length}곳을 매일 다시 줄 세웁니다.</p>
 </section>
 <section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
 <h2 id="wb-faq-h">자주 묻는 질문</h2>
@@ -413,6 +411,46 @@ function hop(site) {
   });
 }
 
+function terms() {
+  const sec = (title, lines) => `<section><h2>${title}</h2>${lines.map((l) => `<p>${l}</p>`).join('')}</section>`;
+  const body = `${header}
+<main class="wb-wrap wb-doc">
+<h1>이용약관</h1>
+${sec('1. 서비스의 성격', [
+    `${BRAND}(이하 "사이트")는 공개된 자료를 바탕으로 웹하드 순위와 가입 혜택 정보를 정리해 보여 주는 정보 제공 페이지입니다.`,
+    '사이트는 회원 가입, 결제, 파일 제공·중개를 하지 않습니다. 각 웹하드의 이용 계약은 이용자와 해당 업체 사이에 맺어집니다.',
+  ])}
+${sec('2. 정보의 기준과 한계', [
+    '순위와 혜택은 확인 시점의 공개 자료를 기준으로 하며, 이후 업체 사정으로 달라질 수 있습니다.',
+    '사이트는 정보의 정확성과 최신성을 위해 노력하지만 이를 보증하지 않습니다. 가입·결제 전에 반드시 업체 공식 페이지를 확인하세요.',
+  ])}
+${sec('3. 순위와 광고·제휴 표시', [
+    '순위는 사이트가 정한 기준으로 계산한 참고 자료이며 특정 업체의 품질이나 안전을 보증하지 않습니다.',
+    '운영 기준이 더해진 업체에는 "광고·제휴" 표시를 붙이고, 제휴 링크가 있는 경우 순위표 근처에 따로 알립니다.',
+  ])}
+${sec('4. 외부 사이트', [
+    '바로가기를 누르면 사이트 밖의 업체 페이지로 이동합니다. 이동한 뒤의 서비스, 결제, 개인정보 처리는 해당 업체의 약관과 정책을 따릅니다.',
+  ])}
+${sec('5. 저작권과 무단 복제 금지', [
+    `사이트의 순위, 표, 글, 디자인의 저작권은 ${BRAND}에 있습니다. 업체 로고와 상표는 각 권리자의 것입니다.`,
+    '허락 없이 사이트의 내용을 복제, 전재, 배포하거나 상업적으로 이용할 수 없습니다.',
+    '자동화된 수단으로 내용을 대량 수집하거나 인공지능 학습·생성 서비스의 자료로 이용하는 것을 금지합니다.',
+  ])}
+${sec('6. 책임의 한계', [
+    '사이트의 정보를 이용해 내린 결정과 그 결과에 대한 책임은 이용자에게 있습니다.',
+    '사이트는 업체가 제공하는 서비스의 내용, 품질, 적법성에 대해 책임지지 않습니다.',
+  ])}
+${sec('7. 약관의 변경', ['이 약관은 운영 방향에 따라 바뀔 수 있으며, 바뀐 내용은 이 페이지에 싣습니다.'])}
+<p><a class="wb-link" href="../">순위로 돌아가기</a></p>
+</main>
+${footer}`;
+  return shell({
+    root: '../', path: 'terms/', body, script: false,
+    title: `이용약관 | 저작권·무단 복제 금지·면책 안내 - ${BRAND}`,
+    description: `${BRAND} 이용약관입니다. 서비스의 성격, 순위 정보의 기준과 한계, 광고·제휴 표시, 저작권과 무단 복제·수집 금지, 책임의 한계를 안내합니다.`,
+  });
+}
+
 function lost() {
   const body = `<main class="wb-wrap wb-hop"><p class="wb-hop-brand">${mark}<span>${BRAND}</span></p>
 <h1>페이지를 찾을 수 없습니다</h1><p>주소가 바뀌었거나 없는 페이지입니다.</p>
@@ -437,16 +475,23 @@ copyFileSync(at('LICENSE'), join(OUT, 'LICENSE.txt'));
 writeFileSync(join(OUT, '.nojekyll'), '');
 writeFileSync(join(OUT, 'index.html'), home());
 writeFileSync(join(OUT, '404.html'), lost());
+mkdirSync(join(OUT, 'terms'), { recursive: true });
+writeFileSync(join(OUT, 'terms', 'index.html'), terms());
 for (const r of rows) {
   mkdirSync(join(OUT, 'go', r.id), { recursive: true });
   writeFileSync(join(OUT, 'go', r.id, 'index.html'), hop(r.site));
 }
 const lastmod = (board?.changedAt || now().toISOString()).slice(0, 10);
-let robots = `User-agent: *\nAllow: /\nDisallow: ${basePath}go/\n`;
+// AI crawlers are asked to stay out; ordinary search crawlers are not affected.
+const aiBots = ['GPTBot', 'ChatGPT-User', 'OAI-SearchBot', 'ClaudeBot', 'Claude-Web', 'anthropic-ai', 'Google-Extended', 'CCBot',
+  'PerplexityBot', 'Perplexity-User', 'Bytespider', 'Amazonbot', 'Applebot-Extended', 'Meta-ExternalAgent', 'FacebookBot', 'cohere-ai',
+  'Diffbot', 'DeepSeekBot', 'AI2Bot', 'YouBot', 'ImagesiftBot', 'Omgilibot', 'Timpibot'];
+let robots = `${aiBots.map((b) => `User-agent: ${b}`).join('\n')}\nDisallow: /\n\nUser-agent: *\nAllow: /\nDisallow: ${basePath}go/\n`;
 if (!shared) {
   robots += `\nSitemap: ${origin.href}sitemap.xml\n`;
   writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin.href}</loc><lastmod>${lastmod}</lastmod></url></urlset>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin.href}</loc><lastmod>${lastmod}</lastmod></url>
+<url><loc>${origin.href}terms/</loc></url></urlset>
 `);
   const items = trail.slice(-10).reverse().map((t) => {
     const lead3 = Object.entries(t.rows).sort((a, b) => a[1][0] - b[1][0]).slice(0, 3).map(([id]) => byId.get(id)?.name).filter(Boolean);
