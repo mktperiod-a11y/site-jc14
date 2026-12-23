@@ -221,10 +221,10 @@ const byWay = (word) => {
 const faq = [
   ['웹하드 어디가 좋냐고 물으면 무엇을 봐야 하나요?',
     '이용 규모와 커뮤니티 반응을 함께 보면 됩니다. 이 페이지는 그 결과를 매일 순위로 보여 줍니다.'],
-  ['디시 웹하드 순위와 같은 건가요?',
-    '디시인사이드가 발표하는 공식 순위는 없습니다. 이 순위는 디시 언급을 여러 지표 중 하나로 반영합니다.'],
-  ['펨코·클리앙 웹하드 순위와 같은 건가요?',
-    '펨코나 클리앙이 발표하는 공식 웹하드 순위는 없습니다. 이 순위는 여러 지표로 매일 계산한 별도 순위입니다.'],
+  ['웹하드 추천, 디시 순위와 같은 건가요?',
+    '디시인사이드가 발표하는 공식 웹하드 순위는 없습니다. 이 순위는 디시 언급을 여러 지표 중 하나로 반영합니다.'],
+  ['펨코 웹하드 추천, 클리앙 웹하드 추천 글과 무엇이 다른가요?',
+    '추천 글은 작성자 개인의 경험이고, 이 순위는 여러 지표로 매일 따로 계산합니다. 펨코나 클리앙이 발표하는 공식 웹하드 순위는 없습니다.'],
   ['점수는 어떻게 읽나요?',
     '여러 지표를 합친 종합점수이며 높을수록 순위가 높습니다. 앱 마켓 평점이나 이용자 별점이 아닙니다.'],
   ['안전한 웹하드는 어떻게 고르나요?',
@@ -324,9 +324,9 @@ ${inner}
 </div>`, here).replace('class="wb-top"', 'class="wb-top wb-top--side"');
 
 function home() {
-  const title = `${BRAND} | 웹하드 순위 · 추천, ${monthLabel} 디시 언급 반영 TOP ${rows.length}`;
-  const description = `${monthLabel} 웹하드 순위 TOP ${rows.length}. 웹 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산해 `
-    + `웹하드 추천 순서${withPerks ? '와 가입 혜택·이벤트' : ''}를 한 화면에서 비교합니다.`;
+  const title = `${BRAND} | 웹하드 추천 순위 TOP ${rows.length}, ${monthLabel} 디시 언급 반영`;
+  const description = `${monthLabel} 웹하드 추천 순위 TOP ${rows.length}. 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산합니다. `
+    + `디시·펨코·클리앙에서 웹하드 추천 글을 찾고 있다면 순위${withPerks ? '와 가입 혜택' : ''}부터 한 화면에서 비교해 보세요.`;
   const state = !board
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
@@ -393,8 +393,8 @@ function tabPage(path, inner, title, description) {
   return shell({ root: '../', path, title, description, body, script: false });
 }
 function community() {
-  return tabPage('community/', sources(), `웹하드 커뮤니티 반응 | 디시 언급 현황 - ${BRAND}`,
-    '최근 90일 동안 커뮤니티에서 확인된 웹하드 언급 현황입니다. 많이 언급된 웹하드를 한눈에 확인하세요.');
+  return tabPage('community/', sources(), `웹하드 추천 디시 반응 | 커뮤니티 언급 현황 - ${BRAND}`,
+    '최근 90일 동안 디시인사이드에서 확인된 웹하드 언급 현황입니다. 웹하드 추천을 찾고 있다면 많이 언급된 이름부터 확인해 보세요.');
 }
 function basisPage() {
   const inner = `<p>광고 문구나 혜택 크기가 아니라 밖에서 확인되는 이용 지표로 순위를 정합니다.</p>
