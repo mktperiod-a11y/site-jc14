@@ -400,7 +400,9 @@ function faqPage() {
     mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
   };
   const body = columns(`<header class="wb-lead"><h1>자주 묻는 질문</h1></header>
-<div class="wb-part"><dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl></div>`, 'faq/');
+<div class="wb-part">
+<dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
+</div>`, 'faq/');
   return shell({
     root: '../', path: 'faq/', body, script: false,
     title: `웹하드 추천 디시·펨코·클리앙 자주 묻는 질문 - ${BRAND}`,
