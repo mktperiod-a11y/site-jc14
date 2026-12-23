@@ -527,9 +527,6 @@ h2 small {
 .wb-go:hover {
   opacity: 0.88;
 }
-.wb-flash {
-  background: var(--key-soft);
-}
 
 /* Figures table */
 .wb-scroll {
