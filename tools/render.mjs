@@ -208,7 +208,7 @@ function sources() {
 }
 
 // Which signals the current board was built from; before the first board, all of them are named.
-const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시인사이드·클리앙·에펨코리아 언급량', poll: pollLabel, rise: '최근 상승세' };
+const LABELS = { web: '웹 이용 규모', seek: '검색 관심도', app: '앱 다운로드', buzz: '디시인사이드/클리앙/에펨코리아 언급량', poll: pollLabel, rise: '최근 상승세' };
 // The survey signal is named only once the owner has actually filled it in.
 const inUse = (k) => (k === 'poll' ? surveyed : true) && (!board?.parts || Object.values(board.parts).some((p) => k in p));
 const used = Object.keys(LABELS).filter(inUse);
