@@ -587,9 +587,6 @@ h2 small {
 }
 
 /* Basis */
-.wb-basis {
-  margin-top: 12px;
-}
 .wb-basis b {
   margin-right: 8px;
   color: var(--key);
@@ -623,7 +620,7 @@ h2 small {
   margin-top: 20px;
 }
 .wb-part > p + p {
-  margin-top: 12px;
+  margin-top: 4px;
 }
 
 /* FAQ */
@@ -654,10 +651,6 @@ h2 small {
 }
 .wb-foot p + p {
   margin-top: 6px;
-}
-.wb-foot b {
-  margin-right: 4px;
-  color: var(--ink);
 }
 .wb-foot-links {
   display: flex;
