@@ -302,7 +302,7 @@ const header = (here) => `<a class="wb-skip" href="#wb-main">본문으로 건너
 ${word}
 <nav class="wb-nav" aria-label="메뉴">${menu(here)}</nav>
 </div></header>`;
-const footer = `<footer class="wb-foot"><div class="wb-wrap">
+const footer = `<footer class="wb-foot"><div class="wb-cols"><div class="wb-foot-in">
 <p><b>서비스 안내</b> ${BRAND}는 공개된 자료로 웹하드 순위를 정리해 보여 주는 정보 페이지입니다.
 회원 가입·결제·파일 제공을 하지 않으며, 각 업체와 제휴·보증 관계를 뜻하지 않습니다.</p>
 <p><b>면책</b> 순위와 혜택은 참고 자료이며 실제 내용은 업체 사정에 따라 달라질 수 있습니다. 가입·결제 전에 공식 페이지를 확인하세요.</p>
@@ -310,7 +310,7 @@ const footer = `<footer class="wb-foot"><div class="wb-wrap">
 업체 로고와 상표는 각 권리자의 것입니다.</p>
 <p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 구글 트렌드, 디시인사이드 공개 검색 결과.</p>
 <p class="wb-foot-links"><a href="{{root}}#faq">자주 묻는 질문</a><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
-</div></footer>`;
+</div></div></footer>`;
 const frame = (main, here) => `${header(here)}
 ${main}
 ${footer}`;
@@ -426,8 +426,8 @@ function hop(site) {
 
 function terms() {
   const sec = (title, lines) => `<section><h2>${title}</h2>${lines.map((l) => `<p>${l}</p>`).join('')}</section>`;
-  const body = frame(`<main class="wb-wrap wb-doc" id="wb-main">
-<h1>이용약관</h1>
+  const body = columns(`<header class="wb-lead"><h1>이용약관</h1></header>
+<div class="wb-doc">
 ${sec('1. 서비스의 성격', [
     `${BRAND}(이하 "사이트")는 공개된 자료를 바탕으로 웹하드 순위와 가입 혜택 정보를 정리해 보여 주는 정보 제공 페이지입니다.`,
     '사이트는 회원 가입, 결제, 파일 제공·중개를 하지 않습니다. 각 웹하드의 이용 계약은 이용자와 해당 업체 사이에 맺어집니다.',
@@ -454,7 +454,7 @@ ${sec('6. 책임의 한계', [
   ])}
 ${sec('7. 약관의 변경', ['이 약관은 운영 방향에 따라 바뀔 수 있으며, 바뀐 내용은 이 페이지에 싣습니다.'])}
 <p><a class="wb-link" href="../">순위로 돌아가기</a></p>
-</main>`);
+</div>`, 'terms/');
   return shell({
     root: '../', path: 'terms/', body, script: false,
     title: `이용약관 | 저작권·무단 복제 금지·면책 안내 - ${BRAND}`,
