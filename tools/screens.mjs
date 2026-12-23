@@ -85,7 +85,7 @@ for (const width of WIDTHS) {
       const clipped = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).display !== 'inline';
       if (clipped) out.push(`clipped text "${el.textContent.trim().slice(0, 20)}"`);
     }
-    for (const el of document.querySelectorAll('a.wb-go, button, .wb-nav a, .wb-side a, .wb-brand')) {
+    for (const el of document.querySelectorAll('a.wb-go, button, .wb-nav a, .wb-side a, .wb-tabs a, .wb-brand')) {
       const r = box(el);
       const small = r.width && (r.height < 43.5 || r.width < 43.5);
       if (small) out.push(`touch target ${Math.round(r.width)}x${Math.round(r.height)} "${el.textContent.trim().slice(0, 16)}"`);
@@ -121,7 +121,7 @@ for (const width of [320, 1440]) {
 {
   const { ctx, page } = await open(390);
   await page.goto(base, { waitUntil: 'load' });
-  await page.locator('.wb-foot-links a').click();
+  await page.locator('.wb-foot-links a[href$="terms/"]').click();
   if (!page.url().endsWith('/terms/')) flag('footer', 'terms link does not open the terms page');
   await ctx.close();
 }
@@ -135,7 +135,7 @@ for (const width of [320, 1440]) {
   const sites = load('roster/sites.json').filter((s) => shownIds(load('roster/sites.json'), board).includes(s.id));
   for (const s of sites) if (!text.includes(s.name)) flag('no-script', 'a listed name is missing');
   if (board && !/1위/.test(text)) flag('no-script', 'ranks missing');
-  if (!text.includes('선택 기준') || !text.includes('바로가기')) flag('no-script', 'menu or links missing');
+  if (!text.includes('순위 산정 기준') || !text.includes('자주 묻는 질문') || !text.includes('바로가기')) flag('no-script', 'menu or links missing');
   if (await page.locator('.wb-row a.wb-go').count() < sites.length) flag('no-script', 'go links missing');
   if (await page.locator('[data-keys]').isVisible()) flag('no-script', 'script-only controls are visible');
   await ctx.close();

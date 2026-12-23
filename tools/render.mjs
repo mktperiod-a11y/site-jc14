@@ -287,8 +287,9 @@ ${script ? `<script src="${root}${assets.live}" defer></script>` : ''}
 
 const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
   .replace('<svg ', '<svg class="wb-mark" aria-hidden="true" ');
-// Each menu entry is its own page; the current one is marked.
-const PAGES = [['', '웹하드 순위'], ['community/', '커뮤니티'], ['basis/', '선택 기준'], ['faq/', '자주 묻는 질문']];
+// Two menu entries. The basis entry holds two tabs, each with its own address so that links, back and no-script all work.
+const PAGES = [['', '웹하드 순위'], ['basis/', '순위 산정 기준']];
+const TABS = [['basis/', '반영 항목'], ['community/', '커뮤니티 언급']];
 const menu = (here) => PAGES
   .map(([path, text]) => `<a href="{{root}}${path}"${path === here ? ' aria-current="page"' : ''}>${text}</a>`).join('\n');
 const word = `<a class="wb-brand" href="{{root}}">${BRAND}</a>`;
@@ -306,7 +307,7 @@ const footer = `<footer class="wb-foot"><div class="wb-wrap">
 <p><b>무단 복제 금지</b> 이 사이트의 순위·표·글·디자인을 허락 없이 복제, 전재, 수집하거나 AI 학습에 이용하는 것을 금지합니다.
 업체 로고와 상표는 각 권리자의 것입니다.</p>
 <p class="wb-foot-src">자료 출처: Tranco 목록(tranco-list.eu), 구글 플레이 한국 스토어, 구글 트렌드, 디시인사이드 공개 검색 결과.</p>
-<p class="wb-foot-links"><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
+<p class="wb-foot-links"><a href="{{root}}#faq">자주 묻는 질문</a><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
 </div></footer>`;
 const frame = (main, here) => `${header(here)}
 ${main}
@@ -343,6 +344,10 @@ function home() {
       '@context': 'https://schema.org', '@type': 'ItemList', name: `${monthLabel} 웹하드 순위`, numberOfItems: rows.length,
       itemListElement: rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.site.name, url: r.site.url })),
     } : null,
+    {
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+    },
     board ? { '@context': 'https://schema.org', '@type': 'WebPage', name: title, dateModified: board.changedAt, inLanguage: 'ko' } : null,
   ].filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
@@ -370,34 +375,31 @@ ${topLine()}
 ${notes}
 ${perkNote}
 </section>
-${figureSec}`, '');
+${figureSec}<section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
+<h2 id="wb-faq-h">자주 묻는 질문</h2>
+<dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
+</section>`, '');
   return shell({ root: './', title, description, body: main, head: `${feed}\n${ld}` });
 }
 
-// ---- the other menu pages ----
-function part(path, heading, inner, title, description, head = '') {
-  const body = columns(`<header class="wb-lead"><h1>${heading}</h1></header>
-<div class="wb-part">${inner}</div>`, path);
-  return shell({ root: '../', path, title, description, body, head, script: false });
+// ---- the basis entry: one heading, two tabs ----
+function tabPage(path, inner, title, description) {
+  const tabs = TABS.map(([to, text]) => `<a href="{{root}}${to}"${to === path ? ' aria-current="page"' : ''}>${text}</a>`).join('');
+  const body = columns(`<header class="wb-lead"><h1>순위 산정 기준</h1></header>
+<nav class="wb-tabs" aria-label="순위 산정 기준 항목">${tabs}</nav>
+<div class="wb-part">${inner}</div>`, 'basis/');
+  return shell({ root: '../', path, title, description, body, script: false });
 }
 function community() {
-  return part('community/', '커뮤니티 반영 현황', sources(), `웹하드 커뮤니티 반응 | 디시 언급 현황 - ${BRAND}`,
+  return tabPage('community/', sources(), `웹하드 커뮤니티 반응 | 디시 언급 현황 - ${BRAND}`,
     '최근 90일 동안 커뮤니티에서 확인된 웹하드 언급 현황입니다. 많이 언급된 웹하드를 한눈에 확인하세요.');
 }
 function basisPage() {
   const inner = `<p>광고 문구나 혜택 크기가 아니라 밖에서 확인되는 이용 지표로 순위를 정합니다.</p>
-<p class="wb-basis"><b>반영 항목</b> ${used.map((k) => LABELS[k]).join(' · ')}</p>
+<p class="wb-basis"><b>이용 지표</b> ${used.map((k) => LABELS[k]).join(' · ')}</p>
 <p>세부 산식과 비중은 공개하지 않으며, 순위는 매일 한 번 다시 계산합니다.</p>`;
-  return part('basis/', '순위 기준', inner, `웹하드 순위 기준 | 선택 기준 안내 - ${BRAND}`,
+  return tabPage('basis/', inner, `웹하드 순위 산정 기준 | 반영 항목 안내 - ${BRAND}`,
     `${BRAND} 웹하드 순위가 어떤 항목을 반영하는지 안내합니다.`);
-}
-function faqPage() {
-  const ld = { '@context': 'https://schema.org', '@type': 'FAQPage',
-    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) };
-  const inner = `<dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>`;
-  return part('faq/', '자주 묻는 질문', inner, `웹하드 자주 묻는 질문 | 디시 웹하드 순위·안전한 선택 - ${BRAND}`,
-    '웹하드 어디가 좋은지, 디시 웹하드 순위와 같은지, 안전한 웹하드는 어떻게 고르는지 자주 묻는 질문을 모았습니다.',
-    `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`);
 }
 
 function hop(site) {
@@ -485,7 +487,7 @@ writeFileSync(join(OUT, 'index.html'), home());
 writeFileSync(join(OUT, '404.html'), lost());
 mkdirSync(join(OUT, 'terms'), { recursive: true });
 writeFileSync(join(OUT, 'terms', 'index.html'), terms());
-for (const [dir, make] of [['community', community], ['basis', basisPage], ['faq', faqPage]]) {
+for (const [dir, make] of [['community', community], ['basis', basisPage]]) {
   mkdirSync(join(OUT, dir), { recursive: true });
   writeFileSync(join(OUT, dir, 'index.html'), make());
 }
@@ -507,7 +509,7 @@ if (!shared) {
   robots += `\nSitemap: ${origin.href}sitemap.xml\n`;
   writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin.href}</loc><lastmod>${lastmod}</lastmod></url>
-${['community/', 'basis/', 'faq/', 'terms/'].map((u) => `<url><loc>${origin.href}${u}</loc></url>`).join('\n')}</urlset>
+${['basis/', 'community/', 'terms/'].map((u) => `<url><loc>${origin.href}${u}</loc></url>`).join('\n')}</urlset>
 `);
   const items = trail.slice(-10).reverse().map((t) => {
     const lead3 = Object.entries(t.rows).sort((a, b) => a[1][0] - b[1][0]).slice(0, 3).map(([id]) => byId.get(id)?.name).filter(Boolean);

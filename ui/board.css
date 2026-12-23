@@ -596,6 +596,30 @@ h2 small {
   color: var(--key);
 }
 
+.wb-tabs {
+  display: flex;
+  gap: 4px;
+  margin-top: 20px;
+  border-bottom: 1px solid var(--rule);
+}
+.wb-tabs a {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  margin-bottom: -1px;
+  padding: 0 16px;
+  border-bottom: 3px solid transparent;
+  color: var(--ink);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+.wb-tabs a[aria-current],
+.wb-tabs a:hover,
+.wb-tabs a:focus-visible {
+  border-bottom-color: var(--key);
+  color: var(--key);
+}
 .wb-part {
   margin-top: 20px;
 }
