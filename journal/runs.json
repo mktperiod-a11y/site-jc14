@@ -124,5 +124,131 @@
   "rows": 17,
   "pending": 0,
   "filled": 1
+ },
+ {
+  "step": "gather",
+  "at": "2026-12-23T04:07:13.334Z",
+  "day": "2026-12-23",
+  "result": "partial",
+  "changed": true,
+  "tally": {
+   "ok": 65,
+   "absent": 2,
+   "carried": 0,
+   "missing": 1
+  },
+  "sites": {
+   "ondisk": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "kdisk": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filebogo": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "yesfile": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "wedisk": {
+    "web": "ok",
+    "app": "absent",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filenori": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filekuki": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filesun": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filejo": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filemong": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filemaru": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "ssadafile": {
+    "web": "absent",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filecity": {
+    "web": "ok",
+    "app": "failed",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "todisk": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "filestar": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "geniefile": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   },
+   "bigfile": {
+    "web": "ok",
+    "app": "ok",
+    "buzz": "ok",
+    "seek": "ok"
+   }
+  }
+ },
+ {
+  "step": "score",
+  "at": "2026-12-23T04:12:06.912Z",
+  "day": "2026-12-23",
+  "result": "ok",
+  "rows": 17,
+  "pending": 0,
+  "filled": 1
  }
 ]

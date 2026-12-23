@@ -1947,56 +1947,67 @@
    "ondisk": {
     "app": 500000,
     "buzz": 96,
-    "seek": 100
+    "seek": 100,
+    "web": 9207
    },
    "kdisk": {
     "app": 50000,
     "buzz": 6,
-    "seek": 20
+    "seek": 20,
+    "web": 21980
    },
    "filebogo": {
     "app": 100000,
     "buzz": 15,
-    "seek": 3.5
+    "seek": 3.5,
+    "web": 202094
    },
    "yesfile": {
     "app": 500000,
     "buzz": 5,
-    "seek": 43.9
+    "seek": 43.9,
+    "web": 187418
    },
    "wedisk": {
     "buzz": 4,
-    "seek": 21.5
+    "seek": 21.5,
+    "web": 84754
    },
    "filenori": {
     "app": 50000,
     "buzz": 65,
-    "seek": 16.9
+    "seek": 16.9,
+    "web": 88869
    },
    "filekuki": {
     "app": 50000,
     "buzz": 1,
-    "seek": 12
+    "seek": 12,
+    "web": 191345
    },
    "filesun": {
     "app": 500000,
     "buzz": 13,
-    "seek": 34.6
+    "seek": 34.6,
+    "web": 22454
    },
    "filejo": {
     "app": 100000,
     "buzz": 59,
-    "seek": 41.8
+    "seek": 41.8,
+    "web": 28295
    },
    "filemong": {
     "app": 100000,
     "buzz": 2,
-    "seek": 18.8
+    "seek": 18.8,
+    "web": 90852
    },
    "filemaru": {
     "app": 100000,
     "buzz": 0,
-    "seek": 2.1
+    "seek": 2.1,
+    "web": 199357
    },
    "ssadafile": {
     "app": 100000,
@@ -2005,27 +2016,417 @@
    },
    "filecity": {
     "buzz": 3,
-    "seek": 7.1
+    "seek": 7.1,
+    "web": 514776
    },
    "todisk": {
     "app": 50000,
     "buzz": 0,
-    "seek": 9.7
+    "seek": 9.7,
+    "web": 87511
    },
    "filestar": {
     "app": 10000,
     "buzz": 0,
-    "seek": 3.8
+    "seek": 3.8,
+    "web": 782455
    },
    "geniefile": {
     "app": 5000,
     "buzz": 0,
-    "seek": 4.4
+    "seek": 4.4,
+    "web": 211773
    },
    "bigfile": {
     "app": 50000,
     "buzz": 6,
-    "seek": 14
+    "seek": 14,
+    "web": 84307
+   }
+  },
+  "2026-12-17": {
+   "ondisk": {
+    "web": 9212
+   },
+   "kdisk": {
+    "web": 21951
+   },
+   "filebogo": {
+    "web": 202234
+   },
+   "yesfile": {
+    "web": 187345
+   },
+   "wedisk": {
+    "web": 84607
+   },
+   "filenori": {
+    "web": 88971
+   },
+   "filekuki": {
+    "web": 191809
+   },
+   "filesun": {
+    "web": 22456
+   },
+   "filejo": {
+    "web": 29152
+   },
+   "filemong": {
+    "web": 90811
+   },
+   "filemaru": {
+    "web": 199416
+   },
+   "filecity": {
+    "web": 515239
+   },
+   "todisk": {
+    "web": 87496
+   },
+   "filestar": {
+    "web": 782581
+   },
+   "geniefile": {
+    "web": 212090
+   },
+   "bigfile": {
+    "web": 84316
+   }
+  },
+  "2026-12-18": {
+   "ondisk": {
+    "web": 9215
+   },
+   "kdisk": {
+    "web": 21954
+   },
+   "filebogo": {
+    "web": 202810
+   },
+   "yesfile": {
+    "web": 187377
+   },
+   "wedisk": {
+    "web": 84406
+   },
+   "filenori": {
+    "web": 89076
+   },
+   "filekuki": {
+    "web": 192761
+   },
+   "filesun": {
+    "web": 22500
+   },
+   "filejo": {
+    "web": 29927
+   },
+   "filemong": {
+    "web": 90821
+   },
+   "filemaru": {
+    "web": 200035
+   },
+   "filecity": {
+    "web": 517357
+   },
+   "todisk": {
+    "web": 87494
+   },
+   "filestar": {
+    "web": 782817
+   },
+   "geniefile": {
+    "web": 212679
+   },
+   "bigfile": {
+    "web": 84307
+   }
+  },
+  "2026-12-19": {
+   "ondisk": {
+    "web": 9217
+   },
+   "kdisk": {
+    "web": 21984
+   },
+   "filebogo": {
+    "web": 203169
+   },
+   "yesfile": {
+    "web": 188075
+   },
+   "wedisk": {
+    "web": 84437
+   },
+   "filenori": {
+    "web": 89234
+   },
+   "filekuki": {
+    "web": 194287
+   },
+   "filesun": {
+    "web": 22540
+   },
+   "filejo": {
+    "web": 30717
+   },
+   "filemong": {
+    "web": 90881
+   },
+   "filemaru": {
+    "web": 200291
+   },
+   "filecity": {
+    "web": 515873
+   },
+   "todisk": {
+    "web": 87514
+   },
+   "filestar": {
+    "web": 783301
+   },
+   "geniefile": {
+    "web": 213650
+   },
+   "bigfile": {
+    "web": 84346
+   }
+  },
+  "2026-12-20": {
+   "ondisk": {
+    "web": 9203
+   },
+   "kdisk": {
+    "web": 22113
+   },
+   "filebogo": {
+    "web": 204805
+   },
+   "yesfile": {
+    "web": 188530
+   },
+   "wedisk": {
+    "web": 84312
+   },
+   "filenori": {
+    "web": 89364
+   },
+   "filekuki": {
+    "web": 195478
+   },
+   "filesun": {
+    "web": 22650
+   },
+   "filejo": {
+    "web": 31596
+   },
+   "filemong": {
+    "web": 90949
+   },
+   "filemaru": {
+    "web": 202120
+   },
+   "filecity": {
+    "web": 513306
+   },
+   "todisk": {
+    "web": 87537
+   },
+   "filestar": {
+    "web": 784216
+   },
+   "geniefile": {
+    "web": 214408
+   },
+   "bigfile": {
+    "web": 84368
+   }
+  },
+  "2026-12-21": {
+   "ondisk": {
+    "web": 9199
+   },
+   "kdisk": {
+    "web": 22128
+   },
+   "filebogo": {
+    "web": 204861
+   },
+   "yesfile": {
+    "web": 190636
+   },
+   "wedisk": {
+    "web": 83064
+   },
+   "filenori": {
+    "web": 89514
+   },
+   "filekuki": {
+    "web": 197105
+   },
+   "filesun": {
+    "web": 22626
+   },
+   "filejo": {
+    "web": 32554
+   },
+   "filemong": {
+    "web": 91007
+   },
+   "filemaru": {
+    "web": 202189
+   },
+   "filecity": {
+    "web": 510452
+   },
+   "todisk": {
+    "web": 87506
+   },
+   "filestar": {
+    "web": 785169
+   },
+   "geniefile": {
+    "web": 214491
+   },
+   "bigfile": {
+    "web": 84299
+   }
+  },
+  "2026-12-22": {
+   "ondisk": {
+    "web": 9193
+   },
+   "kdisk": {
+    "web": 22151
+   },
+   "filebogo": {
+    "web": 204855
+   },
+   "yesfile": {
+    "web": 190843
+   },
+   "wedisk": {
+    "web": 82184
+   },
+   "filenori": {
+    "web": 89621
+   },
+   "filekuki": {
+    "web": 198019
+   },
+   "filesun": {
+    "web": 22628
+   },
+   "filejo": {
+    "web": 33621
+   },
+   "filemong": {
+    "web": 90916
+   },
+   "filemaru": {
+    "web": 202163
+   },
+   "filecity": {
+    "web": 511839
+   },
+   "todisk": {
+    "web": 87572
+   },
+   "filestar": {
+    "web": 784555
+   },
+   "geniefile": {
+    "web": 214559
+   },
+   "bigfile": {
+    "web": 84245
+   }
+  },
+  "2026-12-23": {
+   "ondisk": {
+    "app": 500000,
+    "buzz": 59,
+    "seek": 100
+   },
+   "kdisk": {
+    "app": 50000,
+    "buzz": 4,
+    "seek": 19.9
+   },
+   "filebogo": {
+    "app": 100000,
+    "buzz": 8,
+    "seek": 4.2
+   },
+   "yesfile": {
+    "app": 500000,
+    "buzz": 4,
+    "seek": 40.7
+   },
+   "wedisk": {
+    "buzz": 2,
+    "seek": 21
+   },
+   "filenori": {
+    "app": 50000,
+    "buzz": 40,
+    "seek": 17.7
+   },
+   "filekuki": {
+    "app": 50000,
+    "buzz": 0,
+    "seek": 11.7
+   },
+   "filesun": {
+    "app": 500000,
+    "buzz": 9,
+    "seek": 33
+   },
+   "filejo": {
+    "app": 100000,
+    "buzz": 34,
+    "seek": 39.8
+   },
+   "filemong": {
+    "app": 100000,
+    "buzz": 2,
+    "seek": 14.8
+   },
+   "filemaru": {
+    "app": 100000,
+    "buzz": 0,
+    "seek": 2
+   },
+   "ssadafile": {
+    "app": 100000,
+    "buzz": 0,
+    "seek": 2.3
+   },
+   "filecity": {
+    "buzz": 2,
+    "seek": 6.4
+   },
+   "todisk": {
+    "app": 50000,
+    "buzz": 0,
+    "seek": 8.8
+   },
+   "filestar": {
+    "app": 10000,
+    "buzz": 0,
+    "seek": 3.2
+   },
+   "geniefile": {
+    "app": 5000,
+    "buzz": 0,
+    "seek": 6.1
+   },
+   "bigfile": {
+    "app": 50000,
+    "buzz": 4,
+    "seek": 11.5
    }
   }
  }
