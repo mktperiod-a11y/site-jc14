@@ -690,8 +690,7 @@ h2 small {
   color: var(--mute);
 }
 .wb-word {
-  color: var(--link);
-  font-weight: 700;
+  color: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
   white-space: nowrap;
