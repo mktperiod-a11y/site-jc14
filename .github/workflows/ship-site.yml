@@ -21,7 +21,7 @@ jobs:
     runs-on: ubuntu-latest
     environment:
       name: github-pages
-      url: ${{ steps.ship.outputs.page_url }}
+      url: ${{ steps.ship.outputs.page_url || steps.again.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -47,4 +47,12 @@ jobs:
         with:
           path: out
       - id: ship
+        continue-on-error: true
+        uses: actions/deploy-pages@v4
+      # Pages sometimes cannot see a fresh upload yet; wait a moment and try once more before failing.
+      - name: Wait before the second try
+        if: steps.ship.outcome == 'failure'
+        run: sleep 30
+      - id: again
+        if: steps.ship.outcome == 'failure'
         uses: actions/deploy-pages@v4
