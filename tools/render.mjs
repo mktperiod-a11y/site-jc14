@@ -292,19 +292,21 @@ const mark = readFileSync(at('ui/mark.svg'), 'utf8').replace(/<\?xml[^>]*>/, '')
 // Two menu entries. The basis entry holds two tabs, each with its own address so that links, back and no-script all work.
 const PAGES = [['', '웹하드 순위'], ['basis/', '순위 산정 기준']];
 const TABS = [['basis/', '반영 항목'], ['community/', '커뮤니티 언급']];
-const menu = (here) => PAGES
+const MORE = [['faq/', '자주 묻는 질문'], ['terms/', '이용약관']];
+const links = (list, here) => list
   .map(([path, text]) => `<a href="{{root}}${path}"${path === here ? ' aria-current="page"' : ''}>${text}</a>`).join('\n');
 const word = `<a class="wb-brand" href="{{root}}">${BRAND}</a>`;
-// On wide screens the menu sits in a left panel and the copy in the top bar is hidden.
-const sidePanel = (here) => `<aside class="wb-side">${word}<nav aria-label="메뉴 바로가기">${menu(here)}</nav></aside>`;
+// On wide screens the menu and the two reference links sit in a left panel; narrow screens use the top bar and the footer instead.
+const sidePanel = (here) => `<aside class="wb-side">${word}<nav aria-label="메뉴 바로가기">${links(PAGES, here)}
+<div class="wb-side-more">${links(MORE, here)}</div></nav></aside>`;
 const header = (here) => `<a class="wb-skip" href="#wb-main">본문으로 건너뛰기</a>
 <header class="wb-top"><div class="wb-top-in">
 ${word}
-<nav class="wb-nav" aria-label="메뉴">${menu(here)}</nav>
+<nav class="wb-nav" aria-label="메뉴">${links(PAGES, here)}</nav>
 </div></header>`;
 const footer = `<footer class="wb-foot"><div class="wb-cols"><div class="wb-foot-in">
 <p>순위는 참고 자료입니다. 가입·결제 전에 업체 공식 페이지를 확인하세요. 무단 복제 금지.</p>
-<p class="wb-foot-links"><a href="{{root}}#faq">자주 묻는 질문</a><a href="{{root}}terms/">이용약관</a><span>© ${yy} ${BRAND}</span></p>
+<p class="wb-foot-links">${links(MORE, '')}<span>© ${yy} ${BRAND}</span></p>
 </div></div></footer>`;
 const frame = (main, here) => `${header(here)}
 ${main}
@@ -341,10 +343,6 @@ function home() {
       '@context': 'https://schema.org', '@type': 'ItemList', name: `${monthLabel} 웹하드 순위`, numberOfItems: rows.length,
       itemListElement: rows.map((r) => ({ '@type': 'ListItem', position: r.rank, name: r.site.name, url: r.site.url })),
     } : null,
-    {
-      '@context': 'https://schema.org', '@type': 'FAQPage',
-      mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
-    },
     board ? { '@context': 'https://schema.org', '@type': 'WebPage', name: title, dateModified: board.changedAt, inLanguage: 'ko' } : null,
   ].filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
   const feed = shared ? '' : `<link rel="alternate" type="application/rss+xml" title="${BRAND} 순위 갱신" href="${abs('rss.xml')}">`;
@@ -372,10 +370,7 @@ ${topLine()}
 ${notes}
 ${perkNote}
 </section>
-${figureSec}<section class="wb-sec" id="faq" aria-labelledby="wb-faq-h">
-<h2 id="wb-faq-h">자주 묻는 질문</h2>
-<dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
-</section>`, '');
+${figureSec}`, '');
   return shell({ root: './', title, description, body: main, head: `${feed}\n${ld}` });
 }
 
@@ -397,6 +392,21 @@ function basisPage() {
 <p>세부 산식과 비중은 공개하지 않으며, 순위는 매일 한 번 다시 계산합니다.</p>`;
   return tabPage('basis/', inner, `웹하드 순위 산정 기준 | 반영 항목 안내 - ${BRAND}`,
     `${BRAND} 웹하드 순위가 어떤 항목을 반영하는지 안내합니다.`);
+}
+
+function faqPage() {
+  const ld = {
+    '@context': 'https://schema.org', '@type': 'FAQPage',
+    mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })),
+  };
+  const body = columns(`<header class="wb-lead"><h1>자주 묻는 질문</h1></header>
+<div class="wb-part"><dl class="wb-faq">${faq.map(([q, a]) => `<div><dt>Q. ${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl></div>`, 'faq/');
+  return shell({
+    root: '../', path: 'faq/', body, script: false,
+    title: `웹하드 추천 디시·펨코·클리앙 자주 묻는 질문 - ${BRAND}`,
+    description: '웹하드 추천을 디시·펨코·클리앙에서 찾을 때 자주 나오는 질문을 모았습니다. 어디가 좋은지, 점수는 어떻게 읽는지, 안전한 곳은 어떻게 고르는지 안내합니다.',
+    head: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>`,
+  });
 }
 
 function hop(site) {
@@ -486,7 +496,7 @@ writeFileSync(join(OUT, 'index.html'), home());
 writeFileSync(join(OUT, '404.html'), lost());
 mkdirSync(join(OUT, 'terms'), { recursive: true });
 writeFileSync(join(OUT, 'terms', 'index.html'), terms());
-for (const [dir, make] of [['community', community], ['basis', basisPage]]) {
+for (const [dir, make] of [['community', community], ['basis', basisPage], ['faq', faqPage]]) {
   mkdirSync(join(OUT, dir), { recursive: true });
   writeFileSync(join(OUT, dir, 'index.html'), make());
 }
@@ -508,7 +518,7 @@ if (!shared) {
   robots += `\nSitemap: ${origin.href}sitemap.xml\n`;
   writeFileSync(join(OUT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin.href}</loc><lastmod>${lastmod}</lastmod></url>
-${['basis/', 'community/', 'terms/'].map((u) => `<url><loc>${origin.href}${u}</loc></url>`).join('\n')}</urlset>
+${['basis/', 'community/', 'faq/', 'terms/'].map((u) => `<url><loc>${origin.href}${u}</loc></url>`).join('\n')}</urlset>
 `);
   const items = trail.slice(-10).reverse().map((t) => {
     const lead3 = Object.entries(t.rows).sort((a, b) => a[1][0] - b[1][0]).slice(0, 3).map(([id]) => byId.get(id)?.name).filter(Boolean);

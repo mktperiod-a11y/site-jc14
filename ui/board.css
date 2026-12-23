@@ -202,8 +202,17 @@ small {
   background: var(--key-soft);
   color: var(--key);
 }
+.wb-side-more {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--rule);
+}
+.wb-side-more a:not([aria-current], :hover, :focus-visible) {
+  color: var(--mute);
+}
 @media (min-width: 1020px) {
-  .wb-top--side {
+  .wb-top--side,
+  .wb-foot .wb-foot-links a {
     display: none;
   }
 }
