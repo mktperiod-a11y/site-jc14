@@ -689,6 +689,16 @@ h2 small {
 .wb-doc section p {
   color: var(--mute);
 }
+.wb-word {
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.wb-word:hover {
+  text-decoration-thickness: 2px;
+}
 .wb-link {
   display: inline-flex;
   align-items: center;

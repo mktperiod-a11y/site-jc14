@@ -330,8 +330,11 @@ function home() {
 <span>최종 갱신 <time datetime="${board.checkedAt}" data-live="checked">${kst(board.checkedAt)}</time> KST</span>
 <span class="wb-state-sub">순위 변동 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
+  // The intro names the main signals only; the full list, community mentions included, is on the criteria page it links to.
+  const named = used.filter((k) => k !== 'buzz');
+  const signal = (k) => (k === 'poll' ? `<a class="wb-word" href="{{root}}basis/">${LABELS[k]}</a>` : LABELS[k]);
   const lead = board
-    ? `${used.map((k) => LABELS[k]).join('·')}${byWay(LABELS[used.at(-1)])} 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
+    ? `${named.map(signal).join('·')}${byWay(LABELS[named.at(-1)])} 웹하드 ${rows.length}곳을 매일 다시 줄 세웁니다.`
     : `후보 ${rows.length}곳의 첫 순위를 계산하고 있습니다. 계산이 끝나면 이 자리에 순위가 표시됩니다.`;
   const notes = [
     anyAd ? '<p class="wb-note">"광고·제휴" 표시가 있는 업체는 운영 기준을 일부 더한 참고 순위입니다.</p>' : '',
