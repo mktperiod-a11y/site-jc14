@@ -328,7 +328,6 @@ function home() {
     ? '<span class="wb-dot wb-dot--wait"></span><span>첫 순위 계산 준비 중</span>'
     : `<span class="wb-dot${stale ? ' wb-dot--wait' : ''}"></span>
 <span>최종 갱신 <time datetime="${board.checkedAt}" data-live="checked">${kst(board.checkedAt)}</time> KST</span>
-<span class="wb-state-sub">순위 변동 <time datetime="${board.changedAt}" data-live="changed">${kst(board.changedAt)}</time></span>
 <span class="wb-state-late"${stale ? '' : ' hidden'} data-live="late">갱신 준비 중</span>`;
   // The intro names the main signals only; the full list, community mentions included, is on the criteria page it links to.
   const named = used.filter((k) => k !== 'buzz');

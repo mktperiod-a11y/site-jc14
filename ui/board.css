@@ -270,7 +270,6 @@ h1 {
 .wb-dot--wait {
   background: var(--warn);
 }
-.wb-state-sub,
 .wb-ago {
   color: var(--mute);
   font-weight: 400;
