@@ -367,7 +367,7 @@ ${topLine()}
 </div>
 </header>
 <section class="wb-sec" id="rank" aria-labelledby="wb-rank-h">
-<h2 id="wb-rank-h">웹하드 순위 TOP ${rows.length}${day ? ` <small>${day} 기준</small>` : ''}</h2>
+<h2 id="wb-rank-h">웹하드 추천 순위 TOP ${rows.length}${day ? ` <small>${day} 기준</small>` : ''}</h2>
 <ol class="wb-rows" data-rows>${rows.map(line).join('\n')}</ol>
 ${notes}
 ${perkNote}
