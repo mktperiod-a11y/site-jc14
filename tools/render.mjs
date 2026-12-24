@@ -321,7 +321,7 @@ ${inner}
 </div>`, here).replace('class="wb-top"', 'class="wb-top wb-top--side"');
 
 function home() {
-  const title = `${BRAND} | 웹하드 추천 순위 TOP ${rows.length}, ${monthLabel} 디시 언급 반영`;
+  const title = `${BRAND} | 웹하드 추천 디시, 웹하드 순위 TOP ${rows.length} (${monthLabel})`;
   const description = `${monthLabel} 웹하드 추천 순위 TOP ${rows.length}. 이용 규모, 검색 관심도, 디시 언급량을 매일 다시 계산합니다. `
     + `디시·펨코·클리앙에서 웹하드 추천 글을 찾고 있다면 순위${withPerks ? '와 가입 혜택' : ''}부터 한 화면에서 비교해 보세요.`;
   const state = !board
