@@ -270,10 +270,6 @@ h1 {
 .wb-dot--wait {
   background: var(--warn);
 }
-.wb-ago {
-  color: var(--mute);
-  font-weight: 400;
-}
 .wb-state-late {
   padding: 0 6px;
   border-radius: 4px;
