@@ -195,7 +195,7 @@ const pollNames = Object.keys(SURVEYED).filter((k) => (survey.rows || []).some((
 const modelled = survey.kind === 'estimate';
 const pollLabel = modelled ? '커뮤니티 연관 검색 지수' : '커뮤니티 조사';
 const pollScope = modelled
-  ? `디시인사이드 언급은 매일 직접 확인하고, ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
+  ? `디시인사이드·클리앙·에펨코리아 언급은 매일 직접 확인하고, ${pollNames.join('·')}은 연관 검색 지수로 반영합니다.`
   : `위의 지표에 더해, 운영자가 직접 조사한 ${pollNames.join('·')} 언급을 반영합니다(조사일 ${esc(survey.surveyedOn || '')}).`;
 function sources() {
   const seen = rows.map((r) => [r, observed(r.id, 'buzz')]).filter(([, e]) => e).sort((a, b) => b[1].value - a[1].value);
