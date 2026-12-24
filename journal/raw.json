@@ -3,441 +3,441 @@
   "ondisk": {
    "web": {
     "status": "ok",
-    "value": 9193,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 9197,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 500000,
     "bracket": "500,000+",
     "rating": 4.8,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
-    "value": 59,
+    "value": 61,
     "capped": true,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
     "value": 100,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    }
   },
   "kdisk": {
    "web": {
     "status": "ok",
-    "value": 22151,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 22168,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 50000,
     "bracket": "50,000+",
     "rating": 4.9,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 4,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 19.9,
-    "observedOn": "2026-12-23"
+    "value": 21.2,
+    "observedOn": "2026-12-24"
    }
   },
   "filebogo": {
    "web": {
     "status": "ok",
-    "value": 204855,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 204514,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 100000,
     "bracket": "100,000+",
     "rating": 3.5,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 8,
     "capped": true,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 4.2,
-    "observedOn": "2026-12-23"
+    "value": 4.5,
+    "observedOn": "2026-12-24"
    }
   },
   "yesfile": {
    "web": {
     "status": "ok",
-    "value": 190843,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 191213,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 500000,
     "bracket": "500,000+",
     "rating": 3.8,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 4,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 40.7,
-    "observedOn": "2026-12-23"
+    "value": 40.2,
+    "observedOn": "2026-12-24"
    }
   },
   "wedisk": {
    "web": {
     "status": "ok",
-    "value": 82184,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 81388,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "absent",
     "value": null,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 2,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 21,
-    "observedOn": "2026-12-23"
+    "value": 23.1,
+    "observedOn": "2026-12-24"
    }
   },
   "filenori": {
    "web": {
     "status": "ok",
-    "value": 89621,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 89660,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 50000,
     "bracket": "50,000+",
     "rating": 4.2,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
-    "value": 40,
+    "value": 39,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 17.7,
-    "observedOn": "2026-12-23"
+    "value": 17,
+    "observedOn": "2026-12-24"
    }
   },
   "filekuki": {
    "web": {
     "status": "ok",
-    "value": 198019,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 198307,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 50000,
     "bracket": "50,000+",
     "rating": 4.6,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 0,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 11.7,
-    "observedOn": "2026-12-23"
+    "value": 10.6,
+    "observedOn": "2026-12-24"
    }
   },
   "filesun": {
    "web": {
     "status": "ok",
-    "value": 22628,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 22630,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 500000,
     "bracket": "500,000+",
     "rating": 4.7,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 9,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 33,
-    "observedOn": "2026-12-23"
+    "value": 33.3,
+    "observedOn": "2026-12-24"
    }
   },
   "filejo": {
    "web": {
     "status": "ok",
-    "value": 33621,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 34917,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 100000,
     "bracket": "100,000+",
     "rating": 4.3,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 34,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 39.8,
-    "observedOn": "2026-12-23"
+    "value": 40.5,
+    "observedOn": "2026-12-24"
    }
   },
   "filemong": {
    "web": {
     "status": "ok",
-    "value": 90916,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 90978,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 100000,
     "bracket": "100,000+",
     "rating": 4.8,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 2,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 14.8,
-    "observedOn": "2026-12-23"
+    "value": 14.3,
+    "observedOn": "2026-12-24"
    }
   },
   "filemaru": {
    "web": {
     "status": "ok",
-    "value": 202163,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 202233,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 100000,
     "bracket": "100,000+",
     "rating": 2.4,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 0,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 2,
-    "observedOn": "2026-12-23"
+    "value": 1.7,
+    "observedOn": "2026-12-24"
    }
   },
   "ssadafile": {
    "web": {
     "status": "absent",
     "value": null,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 100000,
     "bracket": "100,000+",
     "rating": 4.5,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 0,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 2.3,
-    "observedOn": "2026-12-23"
+    "value": 1.5,
+    "observedOn": "2026-12-24"
    }
   },
   "filecity": {
    "web": {
     "status": "ok",
-    "value": 511839,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 513954,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "failed",
     "value": null,
-    "failedOn": "2026-12-23"
+    "failedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 2,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 6.4,
-    "observedOn": "2026-12-23"
+    "value": 6.3,
+    "observedOn": "2026-12-24"
    }
   },
   "todisk": {
    "web": {
     "status": "ok",
-    "value": 87572,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 87581,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 50000,
     "bracket": "50,000+",
     "rating": 3.1,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 0,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 8.8,
-    "observedOn": "2026-12-23"
+    "value": 7.1,
+    "observedOn": "2026-12-24"
    }
   },
   "filestar": {
    "web": {
     "status": "ok",
-    "value": 784555,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 784802,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 10000,
     "bracket": "10,000+",
     "rating": 3.7,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 0,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
     "value": 3.2,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    }
   },
   "geniefile": {
    "web": {
     "status": "ok",
-    "value": 214559,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 214668,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 5000,
     "bracket": "5,000+",
     "rating": 4.8,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 0,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
-    "value": 6.1,
-    "observedOn": "2026-12-23"
+    "value": 4.4,
+    "observedOn": "2026-12-24"
    }
   },
   "bigfile": {
    "web": {
     "status": "ok",
-    "value": 84245,
-    "listDay": "2026-12-22",
-    "observedOn": "2026-12-23"
+    "value": 84215,
+    "listDay": "2026-12-23",
+    "observedOn": "2026-12-24"
    },
    "app": {
     "status": "ok",
     "value": 50000,
     "bracket": "50,000+",
     "rating": 3.8,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "buzz": {
     "status": "ok",
     "value": 4,
     "capped": false,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    },
    "seek": {
     "status": "ok",
     "value": 11.5,
-    "observedOn": "2026-12-23"
+    "observedOn": "2026-12-24"
    }
   }
  },
- "checkedAt": "2026-12-23T04:07:13.334Z",
- "changedAt": "2026-12-23T04:07:13.334Z"
+ "checkedAt": "2026-12-24T01:36:38.742Z",
+ "changedAt": "2026-12-24T01:36:38.742Z"
 }

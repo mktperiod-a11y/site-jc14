@@ -1,8 +1,8 @@
 {
- "cycle": "2026-12-23",
- "checkedAt": "2026-12-23T04:12:06.912Z",
- "changedAt": "2026-12-23T04:12:06.912Z",
- "observedAt": "2026-12-23T04:07:13.334Z",
+ "cycle": "2026-12-24",
+ "checkedAt": "2026-12-24T01:42:06.408Z",
+ "changedAt": "2026-12-24T01:42:06.408Z",
+ "observedAt": "2026-12-24T01:36:38.742Z",
  "rows": [
   {
    "id": "ondisk",
@@ -25,7 +25,7 @@
    "rank": 3,
    "prev": 3,
    "move": 0,
-   "score": 9.23,
+   "score": 9.24,
    "stars": 4.7
   },
   {
@@ -33,7 +33,7 @@
    "rank": 4,
    "prev": 4,
    "move": 0,
-   "score": 9.16,
+   "score": 9.15,
    "stars": 4.6
   },
   {
@@ -41,7 +41,7 @@
    "rank": 5,
    "prev": 5,
    "move": 0,
-   "score": 8.85,
+   "score": 8.84,
    "stars": 4.5
   },
   {
@@ -57,7 +57,7 @@
    "rank": 7,
    "prev": 7,
    "move": 0,
-   "score": 8.31,
+   "score": 8.3,
    "stars": 4.2
   },
   {
@@ -66,14 +66,14 @@
    "prev": 8,
    "move": 0,
    "score": 8.25,
-   "stars": 4.1
+   "stars": 4.2
   },
   {
    "id": "filebogo",
    "rank": 9,
    "prev": 9,
    "move": 0,
-   "score": 8.19,
+   "score": 8.21,
    "stars": 4.1
   },
   {
@@ -81,23 +81,23 @@
    "rank": 10,
    "prev": 10,
    "move": 0,
-   "score": 7.95,
+   "score": 7.96,
    "stars": 4
   },
   {
    "id": "todisk",
    "rank": 11,
-   "prev": 12,
-   "move": 1,
+   "prev": 11,
+   "move": 0,
    "score": 7.93,
    "stars": 4
   },
   {
    "id": "wedisk",
    "rank": 12,
-   "prev": 11,
-   "move": -1,
-   "score": 7.92,
+   "prev": 12,
+   "move": 0,
+   "score": 7.91,
    "stars": 4
   },
   {
@@ -105,39 +105,39 @@
    "rank": 13,
    "prev": 13,
    "move": 0,
-   "score": 7.88,
+   "score": 7.87,
    "stars": 4
   },
   {
    "id": "ssadafile",
    "rank": 14,
-   "prev": 15,
-   "move": 1,
-   "score": 7.68,
-   "stars": 3.9
+   "prev": 14,
+   "move": 0,
+   "score": 7.67,
+   "stars": 3.8
   },
   {
    "id": "filestar",
    "rank": 15,
-   "prev": 14,
-   "move": -1,
-   "score": 7.66,
+   "prev": 15,
+   "move": 0,
+   "score": 7.65,
    "stars": 3.8
   },
   {
    "id": "geniefile",
    "rank": 16,
-   "prev": 17,
-   "move": 1,
-   "score": 7.61,
+   "prev": 16,
+   "move": 0,
+   "score": 7.59,
    "stars": 3.8
   },
   {
    "id": "filekuki",
    "rank": 17,
-   "prev": 16,
-   "move": -1,
-   "score": 7.6,
+   "prev": 17,
+   "move": 0,
+   "score": 7.55,
    "stars": 3.8
   }
  ],
@@ -150,93 +150,93 @@
    "poll": 25
   },
   "kdisk": {
-   "buzz": 8.90625,
+   "buzz": 8.671875,
    "app": 3.571429,
-   "web": 12.045954,
+   "web": 12.039065,
    "seek": 13.75,
    "poll": 23.4375
   },
   "filebogo": {
-   "buzz": 11.71875,
+   "buzz": 11.484375,
    "app": 12.5,
-   "web": 4.552258,
-   "seek": 3.125,
+   "web": 4.544394,
+   "seek": 4.0625,
    "poll": 7.8125
   },
   "yesfile": {
    "buzz": 8.4375,
    "app": 21.428571,
-   "web": 4.793444,
-   "seek": 18.75,
+   "web": 4.778415,
+   "seek": 18.125,
    "poll": 18.75
   },
   "wedisk": {
-   "buzz": 6.5625,
+   "buzz": 6.09375,
    "app": 0,
-   "web": 7.555591,
+   "web": 7.6002,
    "seek": 15,
    "poll": 1.5625
   },
   "filenori": {
    "buzz": 14.0625,
    "app": 3.571429,
-   "web": 7.329736,
-   "seek": 11.875,
+   "web": 7.324005,
+   "seek": 12.1875,
    "poll": 4.6875
   },
   "filekuki": {
-   "buzz": 2.34375,
+   "buzz": 1.171875,
    "app": 3.571429,
-   "web": 4.71026,
-   "seek": 9.375,
+   "web": 4.675379,
+   "seek": 9.0625,
    "poll": 0
   },
   "filesun": {
-   "buzz": 11.71875,
+   "buzz": 11.953125,
    "app": 21.428571,
-   "web": 11.976492,
+   "web": 11.969543,
    "seek": 16.25,
    "poll": 21.875
   },
   "filejo": {
    "buzz": 13.125,
    "app": 12.5,
-   "web": 10.959424,
-   "seek": 17.5,
+   "web": 10.729492,
+   "seek": 18.125,
    "poll": 20.3125
   },
   "filemong": {
    "buzz": 5.625,
    "app": 12.5,
-   "web": 7.266472,
-   "seek": 11.875,
+   "web": 7.267759,
+   "seek": 11.5625,
    "poll": 6.25
   },
   "filemaru": {
    "buzz": 0,
    "app": 12.5,
-   "web": 4.594648,
-   "seek": 0.625,
+   "web": 4.584507,
+   "seek": 0.9375,
    "poll": 14.0625
   },
   "ssadafile": {
    "buzz": 0,
    "app": 12.5,
    "web": 0,
-   "seek": 0.625,
+   "seek": 0.3125,
    "poll": 9.375
   },
   "filecity": {
-   "buzz": 6.09375,
+   "buzz": 5.859375,
    "app": 12.5,
-   "web": 1.426095,
+   "web": 1.427023,
    "seek": 6.25,
    "poll": 3.125
   },
   "todisk": {
    "buzz": 0,
    "app": 3.571429,
-   "web": 7.393375,
+   "web": 7.395396,
    "seek": 7.5,
    "poll": 12.5
   },
@@ -244,21 +244,21 @@
    "buzz": 0,
    "app": 1.785714,
    "web": 0,
-   "seek": 3.125,
+   "seek": 2.8125,
    "poll": 17.1875
   },
   "geniefile": {
    "buzz": 0,
    "app": 0,
-   "web": 4.393162,
-   "seek": 5,
+   "web": 4.383115,
+   "seek": 4.375,
    "poll": 10.9375
   },
   "bigfile": {
-   "buzz": 8.90625,
+   "buzz": 8.671875,
    "app": 3.571429,
-   "web": 7.524476,
-   "seek": 9.375,
+   "web": 7.527049,
+   "seek": 9.6875,
    "poll": 15.625
   }
  },
