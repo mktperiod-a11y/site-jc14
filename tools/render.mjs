@@ -377,16 +377,17 @@ ${figureSec}`, '');
 }
 
 // ---- the basis entry: one heading, two tabs ----
-function tabPage(path, inner, title, description) {
+function tabPage(path, inner, title, description, heading = '순위 산정 기준') {
   const tabs = TABS.map(([to, text]) => `<a href="{{root}}${to}"${to === path ? ' aria-current="page"' : ''}>${text}</a>`).join('');
-  const body = columns(`<header class="wb-lead"><h1>순위 산정 기준</h1></header>
+  const body = columns(`<header class="wb-lead"><h1>${heading}</h1></header>
 <nav class="wb-tabs" aria-label="순위 산정 기준 항목">${tabs}</nav>
 <div class="wb-part">${inner}</div>`, 'basis/');
   return shell({ root: '../', path, title, description, body, script: false });
 }
 function community() {
   return tabPage('community/', sources(), `웹하드 추천 디시 반응 | 커뮤니티 언급 현황 - ${BRAND}`,
-    '최근 90일 동안 디시인사이드에서 확인된 웹하드 언급 현황입니다. 웹하드 추천을 찾고 있다면 많이 언급된 이름부터 확인해 보세요.');
+    '최근 90일 동안 디시인사이드에서 확인된 웹하드 언급 현황입니다. 웹하드 추천을 찾고 있다면 많이 언급된 이름부터 확인해 보세요.',
+    '웹하드 추천 디시 언급 현황');
 }
 function basisPage() {
   const inner = `<p>광고 문구나 혜택 크기가 아니라 밖에서 확인되는 이용 지표로 순위를 정합니다.</p>
