@@ -2449,56 +2449,67 @@
    "ondisk": {
     "app": 500000,
     "buzz": 61,
-    "seek": 100
+    "seek": 100,
+    "web": 9194
    },
    "kdisk": {
     "app": 50000,
     "buzz": 4,
-    "seek": 21.2
+    "seek": 21.2,
+    "web": 22172
    },
    "filebogo": {
     "app": 100000,
     "buzz": 8,
-    "seek": 4.5
+    "seek": 4.5,
+    "web": 204228
    },
    "yesfile": {
     "app": 500000,
     "buzz": 4,
-    "seek": 40.2
+    "seek": 40.2,
+    "web": 189514
    },
    "wedisk": {
     "buzz": 2,
-    "seek": 23.1
+    "seek": 23.1,
+    "web": 80615
    },
    "filenori": {
     "app": 50000,
     "buzz": 39,
-    "seek": 17
+    "seek": 17,
+    "web": 89617
    },
    "filekuki": {
     "app": 50000,
     "buzz": 0,
-    "seek": 10.6
+    "seek": 10.6,
+    "web": 196904
    },
    "filesun": {
     "app": 500000,
     "buzz": 9,
-    "seek": 33.3
+    "seek": 33.3,
+    "web": 22634
    },
    "filejo": {
     "app": 100000,
     "buzz": 34,
-    "seek": 40.5
+    "seek": 40.5,
+    "web": 36179
    },
    "filemong": {
     "app": 100000,
     "buzz": 2,
-    "seek": 14.3
+    "seek": 14.3,
+    "web": 90997
    },
    "filemaru": {
     "app": 100000,
     "buzz": 0,
-    "seek": 1.7
+    "seek": 1.7,
+    "web": 202394
    },
    "ssadafile": {
     "app": 100000,
@@ -2507,27 +2518,117 @@
    },
    "filecity": {
     "buzz": 2,
-    "seek": 6.3
+    "seek": 6.3,
+    "web": 514200
    },
    "todisk": {
     "app": 50000,
     "buzz": 0,
-    "seek": 7.1
+    "seek": 7.1,
+    "web": 87607
    },
    "filestar": {
     "app": 10000,
     "buzz": 0,
-    "seek": 3.2
+    "seek": 3.2,
+    "web": 785446
    },
    "geniefile": {
     "app": 5000,
     "buzz": 0,
-    "seek": 4.4
+    "seek": 4.4,
+    "web": 214776
    },
    "bigfile": {
     "app": 50000,
     "buzz": 4,
-    "seek": 11.5
+    "seek": 11.5,
+    "web": 84115
+   }
+  },
+  "2026-12-25": {
+   "ondisk": {
+    "app": 500000,
+    "buzz": 60,
+    "seek": 100
+   },
+   "kdisk": {
+    "app": 50000,
+    "buzz": 4,
+    "seek": 18.7
+   },
+   "filebogo": {
+    "app": 100000,
+    "buzz": 8,
+    "seek": 4.6
+   },
+   "yesfile": {
+    "app": 500000,
+    "buzz": 4,
+    "seek": 39.5
+   },
+   "wedisk": {
+    "buzz": 3,
+    "seek": 22.7
+   },
+   "filenori": {
+    "app": 50000,
+    "buzz": 40,
+    "seek": 18.1
+   },
+   "filekuki": {
+    "app": 50000,
+    "buzz": 0,
+    "seek": 9.7
+   },
+   "filesun": {
+    "app": 500000,
+    "buzz": 9,
+    "seek": 31
+   },
+   "filejo": {
+    "app": 100000,
+    "buzz": 34,
+    "seek": 39.7
+   },
+   "filemong": {
+    "app": 100000,
+    "buzz": 2,
+    "seek": 15.6
+   },
+   "filemaru": {
+    "app": 100000,
+    "buzz": 0,
+    "seek": 1.9
+   },
+   "ssadafile": {
+    "app": 100000,
+    "buzz": 0,
+    "seek": 1.5
+   },
+   "filecity": {
+    "buzz": 2,
+    "seek": 7.6
+   },
+   "todisk": {
+    "app": 50000,
+    "buzz": 0,
+    "seek": 10.8
+   },
+   "filestar": {
+    "app": 10000,
+    "buzz": 0,
+    "seek": 3.1
+   },
+   "geniefile": {
+    "app": 5000,
+    "buzz": 0,
+    "seek": 4.5
+   },
+   "bigfile": {
+    "app": 50000,
+    "buzz": 4,
+    "seek": 11
    }
   }
  }
